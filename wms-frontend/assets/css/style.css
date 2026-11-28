@@ -169,7 +169,7 @@ body.sidebar-collapsed .app-sidebar {
     font: inherit;
     text-align: left;
     text-decoration: none;
-    cursor: default;
+    cursor: pointer;
     transition:
         background-color 180ms ease,
         color 180ms ease,
