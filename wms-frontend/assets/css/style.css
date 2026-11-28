@@ -169,7 +169,7 @@ body.sidebar-collapsed .app-sidebar {
     font: inherit;
     text-align: left;
     text-decoration: none;
-    cursor: pointer;
+    cursor: default;
     transition:
         background-color 180ms ease,
         color 180ms ease,
@@ -181,8 +181,8 @@ body.sidebar-collapsed .app-sidebar {
     margin: 0;
 }
 
-.app-sidebar .nav-link:hover,
-.app-sidebar .nav-link:focus-visible {
+.app-sidebar a.nav-link:hover,
+.app-sidebar a.nav-link:focus-visible {
     background: #354256;
     color: #fff;
     transform: translateX(2px);
