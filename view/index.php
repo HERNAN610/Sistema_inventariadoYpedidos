@@ -1,5 +1,6 @@
 <?php
-$userRole = 'admin';
+// Modo temporal de demostración: desactívalo al integrar la autenticación real.
+$sidebarDemoMode = true;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -13,7 +14,7 @@ $userRole = 'admin';
     <?php include __DIR__ . '/include/header.php'; ?>
 
     <div class="layout">
-        <?php include __DIR__ . '/include/aside.php'; ?>
+        <?php include __DIR__ . '/include/sidebar.php'; ?>
 
         <main class="content">
             <h1>Panel de administración</h1>
