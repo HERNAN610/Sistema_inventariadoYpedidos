@@ -1,0 +1,34 @@
+const ROLES = Object.freeze({
+    ADMINISTRADOR: 'ADMINISTRADOR',
+    SUPERVISOR: 'SUPERVISOR',
+    ALMACENERO: 'ALMACENERO',
+    CAJERO: 'CAJERO',
+    AUDITOR: 'AUDITOR',
+    ENCARGADO_COMPRAS: 'ENCARGADO_COMPRAS',
+    GERENTE: 'GERENTE',
+    ASISTENTE: 'ASISTENTE',
+    RESPONSABLE_CAJA: 'RESPONSABLE_CAJA',
+    CONSULTOR: 'CONSULTOR',
+});
+
+const PERMISSIONS = Object.freeze({
+    '*': [ROLES.ADMINISTRADOR],
+    dashboard: [
+        ROLES.ADMINISTRADOR,
+        ROLES.SUPERVISOR,
+        ROLES.GERENTE,
+        ROLES.CONSULTOR,
+    ],
+    reportes: [
+        ROLES.ADMINISTRADOR,
+        ROLES.SUPERVISOR,
+        ROLES.AUDITOR,
+        ROLES.GERENTE,
+        ROLES.CONSULTOR,
+    ],
+});
+
+module.exports = {
+    ROLES,
+    PERMISSIONS,
+};

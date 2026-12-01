@@ -45,10 +45,11 @@ npm start
 ```
 
 Completa `.env` con la configuración de tu entorno antes de conectar la base de
-datos. El endpoint inicial `GET /api/health` confirma que la API está activa;
-no verifica la conexión a MySQL.
+datos. El endpoint inicial `GET /api/health` confirma que la API está activa y
+reporta de forma controlada si existe conexión con MySQL.
 
-Las tablas existentes y la base de datos `wms_almacen_db` no se modificaron.
+Las tablas existentes y la base de datos `db_inventario_pedidos_bodega` no se
+modificaron.
 No se incluyen migraciones ni credenciales reales.
 
 ## Frontend
