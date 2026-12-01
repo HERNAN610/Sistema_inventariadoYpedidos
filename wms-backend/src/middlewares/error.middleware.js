@@ -3,9 +3,10 @@ function errorHandler(error, req, res, next) {
         return next(error);
     }
 
-    const status = Number.isInteger(error.statusCode)
+    const statusCode = Number.isInteger(error.statusCode)
         ? error.statusCode
         : (Number.isInteger(error.status) ? error.status : 500);
+    const status = statusCode >= 100 && statusCode <= 599 ? statusCode : 500;
 
     if (status >= 500) {
         console.error(error);

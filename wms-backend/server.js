@@ -12,7 +12,10 @@ if (missingVariables.length > 0) {
     console.warn(`Configuracion incompleta. Faltan: ${missingVariables.join(', ')}`);
 }
 
-const port = Number(process.env.PORT || 3000);
+const configuredPort = Number(process.env.PORT || 3000);
+const port = Number.isInteger(configuredPort) && configuredPort > 0
+    ? configuredPort
+    : 3000;
 
 app.listen(port, () => {
     console.log(`API disponible en el puerto ${port}`);

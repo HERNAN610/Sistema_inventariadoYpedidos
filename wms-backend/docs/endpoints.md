@@ -1,21 +1,27 @@
 # Endpoints API
 
-## Salud
+## Implementado y funcional
 
 - `GET /api/health`
-  - `200`: API activa y conexion MySQL disponible.
-  - `503`: API activa, pero la conexion MySQL no esta disponible.
+  - `200`: API activa y MySQL disponible.
+  - `503`: API activa y MySQL no disponible.
 
-Las respuestas no incluyen credenciales ni detalles internos de la conexion.
+La respuesta no incluye credenciales ni detalles internos de MySQL.
 
-## Modulos existentes
+## Archivos de rutas existentes; pendientes de implementación
 
-- `/api/auth`
-- `/api/products`
-- `/api/categories`
-- `/api/suppliers`
-- `/api/stock`
-- `/api/orders`
-- `/api/dashboard`
+Los siguientes archivos existen, pero no deben considerarse endpoints funcionales hasta que estén registrados y implementados:
 
-Los modulos futuros se registraran desde `src/routes/index.routes.js`.
+- `auth.routes.js`
+- `category.routes.js`
+- `dashboard.routes.js`
+- `order.routes.js`
+- `product.routes.js`
+- `stock.routes.js`
+- `supplier.routes.js`
+
+## Futuros endpoints
+
+Los módulos de usuarios, roles, categorías, proveedores, productos, ingresos,
+inventario, almacén, ventas, cajas, pagos, auditorías y reportes se añadirán
+cuando se implemente cada módulo.

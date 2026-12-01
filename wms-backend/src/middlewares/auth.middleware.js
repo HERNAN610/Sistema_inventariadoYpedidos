@@ -2,11 +2,13 @@ const jwt = require('jsonwebtoken');
 
 function requireAuth(req, res, next) {
     const authorization = req.get('authorization') || '';
-    const [scheme, token] = authorization.split(' ');
+    const match = authorization.match(/^Bearer\s+([^\s]+)$/i);
 
-    if (scheme !== 'Bearer' || !token) {
+    if (!match) {
         return res.status(401).json({ error: 'Se requiere autenticación.' });
     }
+
+    const token = match[1];
 
     if (!process.env.JWT_SECRET) {
         return next(new Error('JWT_SECRET no está configurado.'));
@@ -23,5 +25,4 @@ function requireAuth(req, res, next) {
         return next(error);
     }
 }
-
 module.exports = { requireAuth };

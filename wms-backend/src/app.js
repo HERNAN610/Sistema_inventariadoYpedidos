@@ -5,7 +5,6 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 
-const pool = require('./config/db');
 const errorHandler = require('./middlewares/error.middleware');
 const notFoundHandler = require('./middlewares/notFound.middleware');
 const apiRoutes = require('./routes/index.routes');
@@ -39,25 +38,11 @@ app.use(rateLimit({
 }));
 
 app.use(express.json({
-    limit: process.env.MAX_FILE_SIZE
-        ? `${Math.ceil(Number(process.env.MAX_FILE_SIZE) / 1024)}kb`
-        : '1mb',
+    limit: (() => {
+        const jsonLimit = String(process.env.JSON_LIMIT || '1mb').trim();
+        return jsonLimit || '1mb';
+    })(),
 }));
-
-apiRoutes.get('/health', async (req, res, next) => {
-    try {
-        await pool.query('SELECT 1');
-        return res.status(200).json({
-            status: 'ok',
-            database: 'connected',
-        });
-    } catch (error) {
-        return res.status(503).json({
-            status: 'degraded',
-            database: 'disconnected',
-        });
-    }
-});
 
 app.use('/api', apiRoutes);
 app.use(notFoundHandler);

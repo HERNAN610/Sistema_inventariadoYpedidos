@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check src/app.js",
+    "check": "node --check server.js && node --check src/app.js && node --check src/routes/index.routes.js && node --check src/controllers/health.controller.js && node --check src/services/health.service.js && node --check src/models/health.model.js && node --check src/middlewares/auth.middleware.js",
     "test": "node --test tests/app.test.js"
   },
   "engines": {
