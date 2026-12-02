@@ -28,6 +28,7 @@ src/
 │   ├── almacen/
 │   ├── ventas/
 │   └── administracion/
+│       └── auth/
 └── models/
     ├── almacen/
     ├── ventas/
@@ -78,6 +79,11 @@ Use nombres claros por recurso, por ejemplo `producto.routes.js`,
 `producto.validator.js`. Cree archivos solo cuando se implemente comportamiento
 real; no agregue endpoints vacíos ni CRUD ficticio.
 
+El login es una operación transversal de Administración y sus componentes viven
+en `routes/administracion/auth.routes.js`,
+`controllers/administracion/auth/`, `services/administracion/auth/`,
+`models/administracion/auth/` y `validators/administracion/auth/`.
+
 ## Flujo entre capas
 
 La dependencia fluye en una dirección:
@@ -119,12 +125,78 @@ Estos recursos son compartidos; no deben duplicarse por módulo:
   `models/health.model.js`: endpoint transversal de salud.
 - `routes/index.routes.js`: integración de rutas.
 - `models/administracion/auth/auth.model.js`: consulta de usuario activo y rol
-  actual para autenticación.
+  actual para autenticación y búsqueda del usuario por nombre durante el login.
 - `validators/common/`: validaciones reutilizables entre áreas.
+- `validators/common/rules.js`: reglas reutilizables para IDs, texto, cantidades,
+  importes, fechas, paginación y términos de búsqueda.
 
 No duplique conexiones, middlewares, políticas de permisos ni consultas
 transversales. Si una necesidad afecta a más de un módulo, coordine el cambio
 en el archivo compartido con el resto del equipo.
+
+## Login, permisos y auditoría
+
+`POST /api/auth/login` valida el cuerpo, delega en el servicio de autenticación,
+busca al usuario mediante el Model y verifica la contraseña con bcrypt. El JWT
+lleva el ID en `sub`; no contiene un rol confiable. En cada solicitud protegida,
+`auth.middleware.js` vuelve a cargar el usuario activo y su rol actual desde
+MySQL. `authorization.middleware.js` consulta exclusivamente la matriz central
+de `config/permissions.js`.
+
+La auditoría reusable está en `models/administracion/audit.model.js` y
+`services/administracion/audit.service.js`. Recibe opcionalmente el executor de
+una transacción, para que una futura operación de Almacén o Ventas pueda insertar
+su movimiento y su registro de auditoría coordinadamente. No se registra una
+auditoría específica de CRUD hasta que exista la operación correspondiente.
+
+La tabla `auditorias` permite `usuario_id`, `accion`, `tabla_afectada`,
+`registro_id`, `descripcion`, `datos_anteriores`, `datos_nuevos`, `ip_origen`,
+`estado` y fecha por defecto. El modelo solo escribe esos campos. El servicio
+elimina propiedades sensibles (contraseñas, hashes, tokens, secretos y
+credenciales) de las estructuras JSON de antes/después. Nunca se deben incluir
+secretos en las descripciones.
+
+La transacción compartida está disponible como `pool.withTransaction(async
+connection => ...)` desde Services. Pasa `connection` a cada Model que forme
+parte de la operación. La utilidad confirma al completar, revierte en caso de
+error y libera siempre la conexión. Ver `docs/estandares-api.md` para ejemplos y
+casos de uso previstos.
+
+### Ámbito de movimientos de caja por cajero
+
+El esquema relaciona `movimientos_caja.turno_caja_id` con
+`turnos_caja.id`; el turno enlaza a `cajas.id` y a su usuario de apertura mediante
+`usuario_apertura_id`. Cada movimiento también tiene un `usuario_id` propio.
+El DDL no establece que el usuario que abre un turno sea necesariamente el
+único operador, y no hay actualmente lógica de aplicación para asignar o cambiar
+el operador durante el turno. Por ello, el helper reusable está en
+`services/ventas/cash-movements.service.js` y
+`models/ventas/cash-movements.model.js`. La consulta de CAJERO requiere que tanto
+`turnos_caja.usuario_apertura_id` como `movimientos_caja.usuario_id` coincidan
+con `req.user.id`; no limita por caja física. Esto evita exponer los movimientos
+de otro operador incluso si registró movimientos en un turno abierto por ese
+cajero. Como limitación conservadora, una transferencia de operador no está
+representada por el esquema ni por el flujo actual: los movimientos del operador
+entrante no se verán mediante esta consulta de cajero. No filtra por estado del
+turno, así que conserva el historial cerrado del propio usuario; sin turnos
+propios, retorna una lista vacía.
+
+No existe actualmente una ruta/controlador de movimientos de caja, por lo que
+este helper no está registrado como endpoint. Cuando se implemente la consulta,
+el Controller debe pasar al Service la identidad de `req.user` separada de los
+filtros (`turnoId`, `cajaId`, `desde`, `hasta`), y la Route debe aplicar
+`requireAuth` y `authorize('movimientos_caja.listar')`. Para los otros roles
+admitidos por la matriz actual, el Service conserva la consulta global, con los
+filtros solicitados como restricciones adicionales.
+
+Los filtros de fecha aceptan `YYYY-MM-DD` o timestamps UTC ISO con sufijo `Z`.
+Las fechas se validan estrictamente y se comparan tras normalizarlas a UTC; el
+pool configura tanto la zona horaria del driver como la sesión MySQL en UTC.
+Todavía no se implementa paginación: este helper no tiene endpoint ni contrato
+de respuesta. Cuando se defina ese contrato, se recomienda usar
+`parsePagination()` (predeterminado: página 1, 20 elementos; máximo: 100) y
+aplicar siempre el alcance de propiedad y los filtros antes de `LIMIT/OFFSET`;
+el conteo total debe respetar exactamente el mismo alcance.
 
 ## Trabajo independiente
 

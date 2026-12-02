@@ -84,3 +84,27 @@ test('unknown route uses the uniform error format', async () => {
         });
     }
 });
+
+test('rate limit uses the uniform JSON error format with HTTP 429', async () => {
+    const server = app.listen(0);
+
+    try {
+        await new Promise((resolve) => server.once('listening', resolve));
+        const address = server.address();
+        let response;
+
+        for (let request = 0; request < 101; request += 1) {
+            response = await fetch(`http://127.0.0.1:${address.port}/ruta-prueba`);
+        }
+
+        const body = await response.json();
+        assert.equal(response.status, 429);
+        assert.equal(body.success, false);
+        assert.equal(typeof body.message, 'string');
+        assert.deepEqual(body.errors, []);
+    } finally {
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+});

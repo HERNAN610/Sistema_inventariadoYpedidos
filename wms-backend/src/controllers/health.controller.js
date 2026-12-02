@@ -14,6 +14,7 @@ async function getHealth(req, res) {
             status: health.status,
             database: health.database,
         },
+        errors: [],
     });
 }
 

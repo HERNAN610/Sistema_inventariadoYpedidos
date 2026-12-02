@@ -44,6 +44,7 @@ const PERMISSIONS = Object.freeze({
     'usuarios.crear': roles(ROLES.ADMINISTRADOR),
     'usuarios.editar': roles(ROLES.ADMINISTRADOR),
     'usuarios.desactivar': roles(ROLES.ADMINISTRADOR),
+    'usuarios.administrar': roles(ROLES.ADMINISTRADOR),
 
     'roles.listar': roles(ROLES.ADMINISTRADOR),
     'roles.administrar': roles(ROLES.ADMINISTRADOR),

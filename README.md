@@ -39,22 +39,41 @@ Sistema_inventariadoYpedidos/
 ```
 
 ## Backend
-Requiere Node.js 20 o superior y MySQL 8. Desde `wms-backend`:
+Requiere Node.js 20 o superior y MySQL 8. Desde `wms-backend`, instala
+dependencias y crea `.env` solo si aún no existe:
 
 ```powershell
 npm install
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm run check
 npm test
 npm start
 ```
 
-Complete `.env` con los datos de MySQL. Importa `DB_Minimarket.sql` antes de
-usar datos reales. El archivo SQL no se modifica desde el código.
+Configura MySQL y el secreto de JWT en `.env`. Genera un secreto local, por
+ejemplo, con:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Importa `wms-backend/DB_Minimarket.sql` en tu entorno de desarrollo antes de
+probar el login. Es el esquema oficial y no se modifica desde la aplicación.
 
 `GET /api/health` responde `200` con MySQL disponible y `503` si no lo está.
-Las consultas SQL parametrizadas residen en Models. Las transacciones se coordinan
-desde Services mediante el pool central o el helper `withTransaction`.
+El login se ofrece en `POST /api/auth/login`. Los usuarios incluidos en el SQL
+tienen hashes marcadores no válidos: no hay contraseñas demo. Para una prueba
+local, genera un hash:
+
+```powershell
+node -e "require('bcrypt').hash('tu-clave-local', 12).then(console.log)"
+```
+
+Actualiza `password_hash` solo en una base local de pruebas.
+
+Las consultas SQL parametrizadas residen en Models. Las transacciones se
+coordinan desde Services mediante el pool central. Auditoría y permisos se
+documentan en `wms-backend/docs/estandares-api.md`.
 
 Para agregar un módulo:
 
@@ -65,9 +84,17 @@ Para agregar un módulo:
 5. Exportar el Router y registrarlo únicamente en `src/routes/index.routes.js`.
 6. Proteja rutas con `requireAuth` y `authorize('permiso')`.
 
-La arquitectura preparada distingue `401` para autenticación fallida y `403`
-para usuarios autenticados sin permisos suficientes. La información del usuario
-activo y su rol actual se consulta en MySQL; no se confía exclusivamente en el JWT.
+La autenticación distingue `401` para credenciales/token inválidos y `403` para
+usuarios autenticados sin permiso. El token identifica al usuario mediante
+`sub`; el middleware obtiene su estado y rol vigente desde MySQL. Los routers
+se integran en `src/routes/index.routes.js`, coordinando los cambios con el
+responsable de integración.
+
+Consulta:
+
+- `wms-backend/docs/arquitectura-modular.md` para límites entre capas y áreas.
+- `wms-backend/docs/estandares-api.md` para RBAC, respuestas, auditoría y transacciones.
+- `wms-backend/docs/endpoints.md` para rutas implementadas.
 
 ## Frontend
 

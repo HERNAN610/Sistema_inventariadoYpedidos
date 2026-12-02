@@ -9,6 +9,7 @@ async function requireAuth(req, res, next) {
         return res.status(401).json({
             success: false,
             message: 'Se requiere autenticación.',
+            errors: [],
         });
     }
 
@@ -20,12 +21,17 @@ async function requireAuth(req, res, next) {
 
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
-        const userId = payload.sub || payload.id;
+        const userId = payload && typeof payload === 'object'
+            ? payload.sub
+            : null;
 
-        if (!Number.isInteger(Number(userId))) {
+        if (typeof userId !== 'string'
+            || !/^[1-9]\d*$/.test(userId)
+            || !Number.isSafeInteger(Number(userId))) {
             return res.status(401).json({
                 success: false,
                 message: 'El token no contiene un usuario válido.',
+                errors: [],
             });
         }
 
@@ -34,6 +40,7 @@ async function requireAuth(req, res, next) {
             return res.status(401).json({
                 success: false,
                 message: 'El usuario no existe o está inactivo.',
+                errors: [],
             });
         }
 
@@ -48,6 +55,7 @@ async function requireAuth(req, res, next) {
             return res.status(401).json({
                 success: false,
                 message: 'El token no es válido o expiró.',
+                errors: [],
             });
         }
 

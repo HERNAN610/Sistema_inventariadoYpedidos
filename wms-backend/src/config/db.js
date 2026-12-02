@@ -9,11 +9,23 @@ const pool = mysql.createPool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'db_inventario_pedidos_bodega',
+    timezone: 'Z',
     waitForConnections: true,
     connectionLimit: Number.isInteger(connectionLimit) && connectionLimit > 0
         ? connectionLimit
         : 10,
     queueLimit: 0,
+});
+
+pool.on('connection', (connection) => {
+    connection.query("SET time_zone = '+00:00'", (error) => {
+        if (!error) {
+            return;
+        }
+
+        connection.destroy();
+        console.error('No se pudo fijar UTC en una conexión MySQL.', error);
+    });
 });
 
 pool.withTransaction = async (work) => {
@@ -25,7 +37,14 @@ pool.withTransaction = async (work) => {
         await connection.commit();
         return result;
     } catch (error) {
-        await connection.rollback();
+        try {
+            await connection.rollback();
+        } catch (rollbackError) {
+            throw new AggregateError(
+                [error, rollbackError],
+                'La transacción falló y tampoco pudo revertirse.',
+            );
+        }
         throw error;
     } finally {
         connection.release();

@@ -33,6 +33,13 @@ app.use(rateLimit({
     limit: 100,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+    handler(req, res) {
+        return res.status(429).json({
+            success: false,
+            message: 'Demasiadas solicitudes. Intente nuevamente más tarde.',
+            errors: [],
+        });
+    },
 }));
 
 app.use(express.json({
