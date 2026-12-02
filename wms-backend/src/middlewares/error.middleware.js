@@ -13,7 +13,8 @@ function errorHandler(error, req, res, next) {
     }
 
     return res.status(status).json({
-        error: status >= 500 ? 'Error interno del servidor.' : error.message,
+        success: false,
+        message: status >= 500 ? 'Error interno del servidor.' : error.message,
     });
 }
 

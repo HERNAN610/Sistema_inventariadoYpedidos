@@ -17,6 +17,25 @@ const port = Number.isInteger(configuredPort) && configuredPort > 0
     ? configuredPort
     : 3000;
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
     console.log(`API disponible en el puerto ${port}`);
 });
+
+server.on('error', (error) => {
+    console.error(`No se pudo iniciar el servidor: ${error.message}`);
+    process.exitCode = 1;
+});
+
+function shutdown(signal) {
+    console.log(`Recibida senal ${signal}. Cerrando servidor...`);
+    server.close((error) => {
+        if (error) {
+            console.error(`Error al cerrar el servidor: ${error.message}`);
+            process.exitCode = 1;
+        }
+        process.exit();
+    });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));

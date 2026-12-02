@@ -1,9 +1,7 @@
 # Sistema de inventario y pedidos
 
-Base del sistema web para una bodega o minimarket. El proyecto separa una API
-REST en Node.js/Express del frontend estático en HTML, CSS y JavaScript nativo.
-Las funcionalidades de inventario, pedidos y administración se implementarán
-por módulos; todavía no hay controladores ni operaciones de negocio.
+Sistema académico con API REST en Node.js/Express y frontend estático. El backend
+usa una arquitectura modular por capas y MySQL sin ORM.
 
 ## Estructura
 
@@ -12,11 +10,18 @@ Sistema_inventariadoYpedidos/
 ├── README.md
 ├── wms-backend/
 │   ├── src/
-│   │   ├── config/        # Conexión compartida a MySQL
-│   │   ├── controllers/   # Controladores de los módulos (pendientes)
-│   │   ├── middlewares/   # Verificación JWT y errores
-│   │   ├── routes/        # Rutas de API
-│   │   └── index.js       # Configuración e inicio de Express
+│   │   ├── config/        # Base de datos y permisos
+│   │   ├── controllers/   # Adaptación HTTP
+│   │   ├── middlewares/   # Auth, autorización, archivos y errores
+│   │   ├── models/        # SQL exclusivo
+│   │   ├── routes/        # Declaración de endpoints
+│   │   ├── services/      # Reglas de negocio
+│   │   ├── validators/    # Validación y sanitización
+│   │   └── app.js         # Configuración de Express
+│   ├── scripts/           # Utilidades
+│   ├── tests/             # Pruebas de integración HTTP
+│   ├── docs/              # Documentación de API
+│   ├── server.js          # Arranque y cierre del servidor
 │   ├── .env.example
 │   ├── .gitignore
 │   └── package.json
@@ -34,23 +39,35 @@ Sistema_inventariadoYpedidos/
 ```
 
 ## Backend
-
-Requiere Node.js 20 o superior y MySQL. Desde `wms-backend`, instala las
-dependencias declaradas y crea la configuración local:
+Requiere Node.js 20 o superior y MySQL 8. Desde `wms-backend`:
 
 ```powershell
 npm install
 Copy-Item .env.example .env
+npm run check
+npm test
 npm start
 ```
 
-Completa `.env` con la configuración de tu entorno antes de conectar la base de
-datos. El endpoint inicial `GET /api/health` confirma que la API está activa y
-reporta de forma controlada si existe conexión con MySQL.
+Complete `.env` con los datos de MySQL. Importa `DB_Minimarket.sql` antes de
+usar datos reales. El archivo SQL no se modifica desde el código.
 
-Las tablas existentes y la base de datos `db_inventario_pedidos_bodega` no se
-modificaron.
-No se incluyen migraciones ni credenciales reales.
+`GET /api/health` responde `200` con MySQL disponible y `503` si no lo está.
+Las consultas SQL parametrizadas residen en Models. Las transacciones se coordinan
+desde Services mediante el pool central o el helper `withTransaction`.
+
+Para agregar un módulo:
+
+1. Cree carpetas internas por área en routes, controllers, services y models.
+2. Implemente el SQL parametrizado solo en el Model.
+3. Coordine la lógica de negocio en el Service.
+4. El Controller solo traduce HTTP a llamadas de Service.
+5. Exportar el Router y registrarlo únicamente en `src/routes/index.routes.js`.
+6. Proteja rutas con `requireAuth` y `authorize('permiso')`.
+
+La arquitectura preparada distingue `401` para autenticación fallida y `403`
+para usuarios autenticados sin permisos suficientes. La información del usuario
+activo y su rol actual se consulta en MySQL; no se confía exclusivamente en el JWT.
 
 ## Frontend
 

@@ -1,27 +1,42 @@
 # Endpoints API
 
-## Implementado y funcional
+## Formato uniforme
 
-- `GET /api/health`
-  - `200`: API activa y MySQL disponible.
-  - `503`: API activa y MySQL no disponible.
+Las respuestas exitosas usan `success: true`, `message` y opcionalmente `data`.
+Las respuestas de error usan `success: false` y `message`. Los detalles internos
+de infraestructura no se exponen.
 
-La respuesta no incluye credenciales ni detalles internos de MySQL.
+## Implementado
 
-## Archivos de rutas existentes; pendientes de implementación
+### GET /api/health
 
-Los siguientes archivos existen, pero no deben considerarse endpoints funcionales hasta que estén registrados y implementados:
+- `200`: API activa y MySQL disponible.
+- `503`: API activa, pero MySQL no disponible.
+- `404`: ruta inexistente.
 
-- `auth.routes.js`
-- `category.routes.js`
-- `dashboard.routes.js`
-- `order.routes.js`
-- `product.routes.js`
-- `stock.routes.js`
-- `supplier.routes.js`
+Ejemplo de respuesta exitosa:
 
-## Futuros endpoints
+```json
+{
+  "success": true,
+  "message": "API y MySQL disponibles.",
+  "status": "ok",
+  "database": "connected",
+  "data": {
+    "status": "ok",
+    "database": "connected"
+  }
+}
+```
 
-Los módulos de usuarios, roles, categorías, proveedores, productos, ingresos,
-inventario, almacén, ventas, cajas, pagos, auditorías y reportes se añadirán
-cuando se implemente cada módulo.
+## Contratos preparados, sin endpoints registrados
+
+Los tres integrantes pueden incorporar nuevos routers desde
+`src/routes/index.routes.js`. La integración centralizada no registra módulos
+vacíos ni endpoints no implementados.
+
+Servicios futuros:
+
+- Almacén: productos, categorías, proveedores, ingresos, inventario y kardex.
+- Ventas y caja: ventas, detalles, cajas, turnos, métodos y movimientos.
+- Administración: usuarios, roles, auditorías, dashboard, reportes y autenticación.

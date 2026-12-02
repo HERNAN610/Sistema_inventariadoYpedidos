@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const app = require('../src/app');
+const healthModel = require('../src/models/health.model');
 
 test('GET /api/health returns a controlled health response', async () => {
     const server = app.listen(0);
@@ -31,6 +32,52 @@ test('GET unknown API route returns 404', async () => {
         const response = await fetch(`http://127.0.0.1:${address.port}/api/ruta-inexistente`);
 
         assert.equal(response.status, 404);
+    } finally {
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+});
+
+test('GET /api/health returns 503 and a uniform error-free shape when MySQL fails', async () => {
+    const originalCheck = healthModel.checkDatabaseConnection;
+    healthModel.checkDatabaseConnection = async () => {
+        throw new Error('mysql credentials or server unavailable');
+    };
+    const server = app.listen(0);
+
+    try {
+        await new Promise((resolve) => server.once('listening', resolve));
+        const address = server.address();
+        const response = await fetch(`http://127.0.0.1:${address.port}/api/health`);
+        const body = await response.json();
+
+        assert.equal(response.status, 503);
+        assert.equal(body.success, false);
+        assert.equal(body.status, 'degraded');
+        assert.equal(body.database, 'disconnected');
+        assert.equal(body.message, 'API disponible, pero MySQL no está disponible.');
+        assert.equal(JSON.stringify(body).includes('credentials'), false);
+    } finally {
+        healthModel.checkDatabaseConnection = originalCheck;
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+});
+
+test('unknown route uses the uniform error format', async () => {
+    const server = app.listen(0);
+
+    try {
+        await new Promise((resolve) => server.once('listening', resolve));
+        const address = server.address();
+        const response = await fetch(`http://127.0.0.1:${address.port}/no-existe`);
+        const body = await response.json();
+
+        assert.equal(response.status, 404);
+        assert.equal(body.success, false);
+        assert.equal(typeof body.message, 'string');
     } finally {
         await new Promise((resolve, reject) => {
             server.close((error) => error ? reject(error) : resolve());
