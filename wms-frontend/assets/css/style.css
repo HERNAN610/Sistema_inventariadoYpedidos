@@ -76,6 +76,30 @@ body.sidebar-collapsed .site-header {
     font-size: 0.9rem;
 }
 
+.logout-button {
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #344054;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.logout-button:hover,
+.logout-button:focus-visible {
+    border-color: #98a2b3;
+    background: #f8fafc;
+}
+
+.logout-button:focus-visible {
+    outline: 3px solid rgba(29, 78, 128, 0.25);
+    outline-offset: 2px;
+}
+
 .layout {
     display: flex;
     min-height: calc(100vh - 120px);

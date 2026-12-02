@@ -11,14 +11,18 @@ const app = express();
 
 app.use(helmet());
 
-const corsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5500')
+const corsOrigins = new Set((process.env.CORS_ORIGIN || 'http://localhost:5500')
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean);
+    .filter(Boolean));
+
+if (process.env.NODE_ENV !== 'production') {
+    corsOrigins.add('http://127.0.0.1:5501');
+}
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || corsOrigins.includes(origin)) {
+        if (!origin || corsOrigins.has(origin)) {
             return callback(null, true);
         }
 

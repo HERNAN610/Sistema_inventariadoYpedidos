@@ -1,4 +1,12 @@
+import { getCurrentUser } from '../../services/auth.js';
+import { clearSession, getSessionToken } from '../../services/session.js';
+
 const routes = {
+    login: {
+        viewUrl: new URL('../../pages/login/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/login/login.css', import.meta.url),
+        moduleUrl: new URL('../../pages/login/login.js', import.meta.url),
+    },
     dashboard: {
         viewUrl: new URL('../../pages/dashboard/index.html', import.meta.url),
         stylesheetUrl: null,
@@ -55,9 +63,15 @@ export async function initializeRouter() {
     window.addEventListener('hashchange', () => {
         void renderCurrentRoute();
     });
+    window.addEventListener('wms:session-expired', () => {
+        updateHeaderUser(null);
+        if (getRoutePath() !== 'login') {
+            window.location.hash = '#/login';
+        }
+    });
 
     if (!getRoutePath()) {
-        window.location.hash = '#/dashboard';
+        window.location.hash = '#/login';
         return;
     }
 
@@ -115,6 +129,48 @@ async function renderCurrentRoute() {
 
         const path = getRoutePath();
         const route = routes[path];
+        const isLoginPage = path === 'login';
+        document.body.classList.toggle('login-route', isLoginPage);
+        appView.setAttribute('aria-busy', 'true');
+        appView.innerHTML = '<p>Comprobando acceso…</p>';
+
+        if (!isLoginPage) {
+            if (!getSessionToken()) {
+                updateHeaderUser(null);
+                window.location.hash = '#/login';
+                return;
+            }
+
+            try {
+                const user = await getCurrentUser();
+                if (currentNavigationId !== navigationId) return;
+                updateHeaderUser(user);
+            } catch (error) {
+                if (currentNavigationId !== navigationId) return;
+                if (error.status === 401) {
+                    clearSession();
+                    updateHeaderUser(null);
+                    window.location.hash = '#/login';
+                    return;
+                }
+
+                updateActiveLink(null);
+                appView.innerHTML = `
+                    <section role="alert" aria-live="assertive">
+                        <h1>No se pudo verificar tu sesión</h1>
+                        <p>Comprueba la conexión e inténtalo de nuevo.</p>
+                        <button id="retrySessionCheck" type="button">Reintentar</button>
+                    </section>
+                `;
+                appView.querySelector('#retrySessionCheck')
+                    .addEventListener('click', () => void renderCurrentRoute());
+                appView.setAttribute('aria-busy', 'false');
+                return;
+            }
+        } else {
+            updateHeaderUser(null);
+        }
+
         updateActiveLink(route ? path : null);
 
         const viewUrl = route ? route.viewUrl : notFoundUrl;
@@ -126,6 +182,7 @@ async function renderCurrentRoute() {
         const markup = await response.text();
         if (currentNavigationId !== navigationId) return;
         appView.innerHTML = markup;
+        appView.setAttribute('aria-busy', 'false');
 
         if (!route) return;
 
@@ -181,7 +238,13 @@ async function renderCurrentRoute() {
         }
         updateActiveLink(null);
         appView.innerHTML = '<p role="alert">No se pudo cargar esta vista.</p>';
+        appView.setAttribute('aria-busy', 'false');
     }
+}
+
+function updateHeaderUser(user) {
+    const headerUser = document.getElementById('headerUser');
+    if (headerUser) headerUser.textContent = user ? user.username : '';
 }
 
 function loadStylesheet(url) {

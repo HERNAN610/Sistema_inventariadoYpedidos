@@ -23,6 +23,59 @@ test('GET /api/health returns a controlled health response', async () => {
     }
 });
 
+test('CORS allows the local frontend origin on port 5501 for login preflight', async () => {
+    const server = app.listen(0);
+
+    try {
+        await new Promise((resolve) => server.once('listening', resolve));
+        const address = server.address();
+        const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/login`, {
+            method: 'OPTIONS',
+            headers: {
+                Origin: 'http://127.0.0.1:5501',
+                'Access-Control-Request-Method': 'POST',
+                'Access-Control-Request-Headers': 'content-type',
+            },
+        });
+
+        assert.equal(response.status, 204);
+        assert.equal(
+            response.headers.get('access-control-allow-origin'),
+            'http://127.0.0.1:5501',
+        );
+        assert.match(response.headers.get('access-control-allow-methods'), /POST/);
+    } finally {
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+});
+
+test('CORS continues to reject origins outside the configured allowlist', async () => {
+    const server = app.listen(0);
+
+    try {
+        await new Promise((resolve) => server.once('listening', resolve));
+        const address = server.address();
+        const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/login`, {
+            method: 'OPTIONS',
+            headers: {
+                Origin: 'https://unauthorized.example',
+                'Access-Control-Request-Method': 'POST',
+                'Access-Control-Request-Headers': 'content-type',
+            },
+        });
+        const body = await response.json();
+
+        assert.equal(response.status, 403);
+        assert.equal(body.message, 'Origen no permitido por CORS.');
+    } finally {
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+});
+
 test('GET unknown API route returns 404', async () => {
     const server = app.listen(0);
 

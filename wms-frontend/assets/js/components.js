@@ -1,4 +1,6 @@
 
+import { logout } from '../../services/auth.js';
+
 async function loadComponent(containerId, filePath) {
     const container = document.getElementById(containerId);
 
@@ -30,6 +32,7 @@ export async function loadComponents() {
     ]);
 
     initializeSidebarToggle();
+    initializeLogout();
 }
 
 function initializeSidebarToggle() {
@@ -51,5 +54,15 @@ function initializeSidebarToggle() {
             'aria-label',
             collapsed ? 'Mostrar menú lateral' : 'Ocultar menú lateral'
         );
+    });
+}
+
+function initializeLogout() {
+    const logoutButton = document.getElementById('logoutButton');
+    if (!logoutButton) return;
+
+    logoutButton.addEventListener('click', () => {
+        logout();
+        window.location.hash = '#/login';
     });
 }
