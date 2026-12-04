@@ -1,6 +1,7 @@
 import { getCurrentUser } from '../../services/auth.js';
 import { clearSession, getSessionToken } from '../../services/session.js';
 
+
 const routes = {
     login: {
         viewUrl: new URL('../../pages/login/index.html', import.meta.url),
@@ -11,38 +12,48 @@ const routes = {
         viewUrl: new URL('../../pages/dashboard/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        permission: 'dashboard.ver',
     },
     productos: {
         viewUrl: new URL('../../pages/productos/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        permission: 'productos.listar',
     },
     categorias: {
         viewUrl: new URL('../../pages/categorias/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        permission: 'categorias.listar',
     },
     proveedores: {
         viewUrl: new URL('../../pages/proveedores/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        permission: 'proveedores.listar',
     },
     inventario: {
         viewUrl: new URL('../../pages/inventario/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        permission: 'inventario.listar',
+        available: false,
     },
     pedidos: {
         viewUrl: new URL('../../pages/pedidos/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        available: false,
     },
     usuarios: {
         viewUrl: new URL('../../pages/usuarios/index.html', import.meta.url),
         stylesheetUrl: null,
         moduleUrl: null,
+        permission: 'usuarios.listar',
+        available: false,
     },
 };
+
 
 const notFoundUrl = new URL('../../pages/404.html', import.meta.url);
 let appView;

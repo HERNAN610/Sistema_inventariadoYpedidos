@@ -1,3 +1,4 @@
+
 import { apiFetch } from './api.js';
 import {
     clearSession,
@@ -13,10 +14,14 @@ function createAuthError(message, status) {
 
 function readUser(result) {
     const user = result?.data?.user;
+    const permissions = result?.data?.permissions;
+
     if (!user
         || !Number.isSafeInteger(user.id)
         || typeof user.username !== 'string'
-        || typeof user.role !== 'string') {
+        || typeof user.role !== 'string'
+        || !Array.isArray(permissions)
+        || !permissions.every((permission) => typeof permission === 'string')) {
         throw createAuthError('La respuesta de autenticación no es válida.', 500);
     }
 
@@ -24,6 +29,7 @@ function readUser(result) {
         id: user.id,
         username: user.username,
         role: user.role,
+        permissions,
     };
 }
 
@@ -42,6 +48,7 @@ export async function login(credentials) {
     }
 
     storeSessionToken(token);
+
     try {
         return await getCurrentUser();
     } catch (error) {
