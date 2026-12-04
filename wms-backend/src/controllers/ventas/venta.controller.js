@@ -1,5 +1,25 @@
 const ventaService = require('../../services/ventas/venta.service');
 
+async function listActivePaymentMethods(req, res) {
+    const data = await ventaService.listActivePaymentMethods();
+
+    return res.status(200).json({
+        success: true,
+        message: 'Métodos de pago obtenidos.',
+        data,
+    });
+}
+
+async function listSales(req, res) {
+    const data = await ventaService.listSales();
+
+    return res.status(200).json({
+        success: true,
+        message: 'Ventas obtenidas.',
+        data,
+    });
+}
+
 async function createSale(req, res) {
     const data = await ventaService.createSale({
         authenticatedUser: req.user,
@@ -15,5 +35,7 @@ async function createSale(req, res) {
 }
 
 module.exports = {
+    listActivePaymentMethods,
+    listSales,
     createSale,
 };

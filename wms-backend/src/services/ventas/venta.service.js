@@ -73,6 +73,51 @@ function formatCents(amount) {
     return `${units}.${fraction}`;
 }
 
+async function listActivePaymentMethods() {
+    return ventaModel.listActivePaymentMethods();
+}
+
+async function listSales() {
+    const { sales, details, payments } = await ventaModel.listSales();
+    const detailsBySale = new Map();
+    const paymentMethodsBySale = new Map();
+
+    for (const detail of details) {
+        const saleId = Number(detail.ventaId);
+        if (!detailsBySale.has(saleId)) detailsBySale.set(saleId, []);
+
+        detailsBySale.get(saleId).push({
+            productoId: Number(detail.productoId),
+            nombre: detail.nombre,
+            cantidad: Number(detail.cantidad),
+        });
+    }
+
+    for (const payment of payments) {
+        const saleId = Number(payment.ventaId);
+        if (!paymentMethodsBySale.has(saleId)) paymentMethodsBySale.set(saleId, []);
+
+        const methods = paymentMethodsBySale.get(saleId);
+        if (!methods.includes(payment.metodoPago)) methods.push(payment.metodoPago);
+    }
+
+    return sales.map((sale) => {
+        const saleId = Number(sale.id);
+        const methods = paymentMethodsBySale.get(saleId) || [];
+
+        return {
+            id: saleId,
+            fecha: sale.fecha,
+            usuarioId: Number(sale.usuarioId),
+            usuario: sale.usuario,
+            total: sale.total,
+            estado: sale.estado,
+            productos: detailsBySale.get(saleId) || [],
+            metodoPago: methods.length > 0 ? methods.join(', ') : null,
+        };
+    });
+}
+
 async function createSale(input) {
     const sale = normalizeSaleInput(input);
 
@@ -143,5 +188,7 @@ async function createSale(input) {
 }
 
 module.exports = {
+    listActivePaymentMethods,
+    listSales,
     createSale,
 };

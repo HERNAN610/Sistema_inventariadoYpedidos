@@ -3,9 +3,9 @@
         <div>
             <p class="sales-eyebrow">PUNTO DE VENTA</p>
             <h1 id="salesTitle">Ventas y Caja</h1>
-            <p class="sales-intro">Busca productos y prepara una venta de prueba.</p>
+            <p class="sales-intro">Busca productos y registra una venta.</p>
         </div>
-        <span class="sales-demo-badge">Modo de prueba</span>
+        <span class="sales-demo-badge">Registro de venta</span>
     </header>
 
     <div class="sales-layout">
@@ -45,31 +45,86 @@
             <div class="sales-summary" aria-label="Resumen de la compra">
                 <div class="sales-summary-row">
                     <span>Subtotal</span>
-                    <strong id="cartSubtotal">$0.00</strong>
+                    <strong id="cartSubtotal">S/ 0.00</strong>
                 </div>
                 <div class="sales-summary-row sales-total-row">
                     <span>Total</span>
-                    <strong id="cartTotal">$0.00</strong>
+                    <strong id="cartTotal">S/ 0.00</strong>
                 </div>
             </div>
 
             <form id="checkoutForm" class="sales-checkout">
                 <label for="paymentMethod">Método de pago</label>
-                <select id="paymentMethod" name="paymentMethod">
-                    <option value="efectivo">Efectivo</option>
-                    <option value="tarjeta">Tarjeta</option>
-                    <option value="transferencia">Transferencia</option>
+                <select id="paymentMethod" name="paymentMethod" disabled required>
+                    <option value="">Cargando métodos...</option>
                 </select>
+                <p id="paymentMethodFeedback" class="sales-payment-feedback" role="status" aria-live="polite"></p>
 
                 <button id="confirmSale" class="sales-confirm" type="submit" disabled>
-                    Confirmar venta de prueba
+                    <span id="confirmSaleLabel">Registrar venta</span>
                     <span aria-hidden="true">→</span>
                 </button>
                 <p class="sales-disclaimer">
-                    Esta demostración no registra ventas ni modifica inventario.
+                    La venta se registrará en el sistema. El stock no se modificará en esta etapa.
                 </p>
                 <p id="saleFeedback" class="sales-feedback" role="status" aria-live="polite"></p>
             </form>
         </aside>
     </div>
+
+    <section class="sales-history" aria-labelledby="salesHistoryTitle">
+        <div class="sales-section-heading">
+            <div>
+                <h2 id="salesHistoryTitle">Historial de ventas</h2>
+                <p>Consulta las ventas registradas en el sistema.</p>
+            </div>
+            <span id="salesHistoryCount" class="sales-count" aria-live="polite"></span>
+        </div>
+        <p id="salesHistoryStatus" class="sales-history-status" role="status" aria-live="polite">
+            Cargando ventas...
+        </p>
+        <div id="salesHistoryList" class="sales-history-list"></div>
+    </section>
+
+    <section class="sales-cash-registers" aria-labelledby="cashRegistersTitle">
+        <div class="sales-section-heading">
+            <div>
+                <h2 id="cashRegistersTitle">Cajas registradas</h2>
+                <p>Consulta las cajas disponibles en el sistema.</p>
+            </div>
+            <span id="cashRegisterCount" class="sales-count" aria-live="polite"></span>
+        </div>
+        <p id="cashRegisterStatus" class="sales-cash-register-status" role="status" aria-live="polite">
+            Cargando cajas...
+        </p>
+        <div id="cashRegisterList" class="sales-cash-register-list"></div>
+    </section>
+
+    <section class="sales-cash-shifts" aria-labelledby="cashShiftsTitle">
+        <div class="sales-section-heading">
+            <div>
+                <h2 id="cashShiftsTitle">Turnos de caja</h2>
+                <p>Consulta los turnos registrados en el sistema.</p>
+            </div>
+            <span id="cashShiftCount" class="sales-count" aria-live="polite"></span>
+        </div>
+        <p id="cashShiftStatus" class="sales-cash-shift-status" role="status" aria-live="polite">
+            Cargando turnos...
+        </p>
+        <div id="cashShiftList" class="sales-cash-shift-list"></div>
+    </section>
+
+    <section class="sales-cash-movements" aria-labelledby="cashMovementsTitle">
+        <div class="sales-section-heading">
+            <div>
+                <h2 id="cashMovementsTitle">Movimientos de caja</h2>
+                <p>Consulta los movimientos permitidos para tu usuario.</p>
+            </div>
+            <span id="cashMovementCount" class="sales-count" aria-live="polite"></span>
+        </div>
+        <p id="cashMovementStatus" class="sales-cash-movement-status" role="status" aria-live="polite">
+            Cargando movimientos de caja...
+        </p>
+        <div id="cashMovementList" class="sales-cash-movement-list"></div>
+    </section>
 </section>

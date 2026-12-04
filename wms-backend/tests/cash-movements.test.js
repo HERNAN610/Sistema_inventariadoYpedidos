@@ -1,14 +1,32 @@
 const assert = require('node:assert/strict');
+const jwt = require('jsonwebtoken');
 const test = require('node:test');
 
+const app = require('../src/app');
 const { PERMISSIONS, ROLES } = require('../src/config/permissions');
+const authModel = require('../src/models/administracion/auth/auth.model');
 const cashMovementsModel = require('../src/models/ventas/cash-movements.model');
+const cashMovementsService = require('../src/services/ventas/cash-movements.service');
 const {
     getConfiguredMovementRoles,
     listMovements,
     normalizeFilters,
-} = require('../src/services/ventas/cash-movements.service');
+} = cashMovementsService;
 const { isValidDate } = require('../src/validators/common/rules');
+
+async function withServer(callback) {
+    const server = app.listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+
+    try {
+        const address = server.address();
+        await callback(`http://127.0.0.1:${address.port}`);
+    } finally {
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+}
 
 function fakeExecutor(rows) {
     const calls = [];
@@ -303,4 +321,66 @@ test('global model query covers movements from different boxes and turns', async
     assert.doesNotMatch(sql, /usuario_apertura_id/);
     assert.doesNotMatch(sql, /WHERE/);
     assert.deepEqual(parameters, []);
+});
+
+test('GET /api/ventas/movimientos-caja requires auth and permission and passes filters to the service', async () => {
+    const originalSecret = process.env.JWT_SECRET;
+    const originalFindActiveUserById = authModel.findActiveUserById;
+    const originalListMovements = cashMovementsService.listMovements;
+    const secret = 'cash-movements-list-test-secret-with-at-least-thirty-two-characters';
+    const rows = [{ id: 12, turno_caja_id: 44, tipo: 'INGRESO', monto: '25.00' }];
+    const serviceCalls = [];
+    let role = ROLES.CAJERO;
+    process.env.JWT_SECRET = secret;
+    authModel.findActiveUserById = async (id) => ({
+        id,
+        username: 'test-cashier',
+        role,
+    });
+    cashMovementsService.listMovements = async (input) => {
+        serviceCalls.push(input);
+        return rows;
+    };
+    const token = jwt.sign({}, secret, { subject: '31', expiresIn: '1h' });
+
+    try {
+        await withServer(async (baseUrl) => {
+            const endpoint = `${baseUrl}/api/ventas/movimientos-caja`;
+            const unauthenticated = await fetch(endpoint);
+            assert.equal(unauthenticated.status, 401);
+
+            const authorized = await fetch(
+                `${endpoint}?turnoId=44&cajaId=2&desde=2026-11-01&hasta=2026-11-30`,
+                { headers: { authorization: `Bearer ${token}` } },
+            );
+            assert.equal(authorized.status, 200);
+            assert.deepEqual((await authorized.json()).data, rows);
+            assert.deepEqual(serviceCalls[0].authenticatedUser, {
+                id: 31,
+                username: 'test-cashier',
+                role: ROLES.CAJERO,
+            });
+            assert.deepEqual({ ...serviceCalls[0].filters }, {
+                turnoId: '44',
+                cajaId: '2',
+                desde: '2026-11-01',
+                hasta: '2026-11-30',
+            });
+
+            role = 'UNAUTHORIZED_ROLE';
+            const forbidden = await fetch(endpoint, {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            assert.equal(forbidden.status, 403);
+            assert.equal(serviceCalls.length, 1);
+        });
+    } finally {
+        authModel.findActiveUserById = originalFindActiveUserById;
+        cashMovementsService.listMovements = originalListMovements;
+        if (originalSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalSecret;
+        }
+    }
 });

@@ -1,10 +1,27 @@
 const assert = require('node:assert/strict');
+const jwt = require('jsonwebtoken');
 const test = require('node:test');
 
+const app = require('../src/app');
+const authModel = require('../src/models/administracion/auth/auth.model');
 const pool = require('../src/config/db');
 const ventaModel = require('../src/models/ventas/venta.model');
 const ventaService = require('../src/services/ventas/venta.service');
 const { validateCreateSale } = require('../src/validators/ventas/venta.validator');
+
+async function withServer(callback) {
+    const server = app.listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+
+    try {
+        const address = server.address();
+        await callback(`http://127.0.0.1:${address.port}`);
+    } finally {
+        await new Promise((resolve, reject) => {
+            server.close((error) => error ? reject(error) : resolve());
+        });
+    }
+}
 
 function withSaleMocks(t, {
     paymentMethod = { id: 1 },
@@ -108,6 +125,287 @@ function createResponse() {
         },
     };
 }
+
+test('sale model reads headers, product details and payment methods using SELECT statements', async () => {
+    const results = {
+        sales: [{
+            id: 81,
+            fecha: '2026-12-01 10:00:00',
+            usuarioId: 41,
+            usuario: 'cashier',
+            total: '9.00',
+            estado: 'COMPLETADA',
+        }],
+        details: [{ ventaId: 81, productoId: 7, nombre: 'Arroz', cantidad: 2 }],
+        payments: [{ ventaId: 81, metodoPago: 'Efectivo' }],
+    };
+    const queries = [];
+    const executor = {
+        async execute(sql, parameters) {
+            queries.push({ sql, parameters });
+            if (/FROM ventas v/.test(sql)) return [results.sales, []];
+            if (/FROM detalle_ventas dv/.test(sql)) return [results.details, []];
+            if (/FROM pagos_venta pv/.test(sql)) return [results.payments, []];
+            assert.fail(`Unexpected query: ${sql}`);
+        },
+    };
+
+    const result = await ventaModel.listSales(executor);
+
+    assert.deepEqual(result, results);
+    assert.equal(queries.length, 3);
+    assert.match(queries[0].sql, /INNER JOIN usuarios u ON u\.id = v\.usuario_id/);
+    assert.match(queries[1].sql, /INNER JOIN productos p ON p\.id = dv\.producto_id/);
+    assert.match(queries[2].sql, /INNER JOIN metodos_pago mp ON mp\.id = pv\.metodo_pago_id/);
+    for (const query of queries) {
+        assert.match(query.sql.trim(), /^SELECT/i);
+        assert.deepEqual(query.parameters, []);
+    }
+});
+
+test('sale model skips detail and payment queries when there are no sales', async () => {
+    const queries = [];
+    const executor = {
+        async execute(sql, parameters) {
+            queries.push({ sql, parameters });
+            return [[], []];
+        },
+    };
+
+    assert.deepEqual(await ventaModel.listSales(executor), {
+        sales: [],
+        details: [],
+        payments: [],
+    });
+    assert.equal(queries.length, 1);
+});
+
+test('payment method model returns only active methods ordered by ID', async () => {
+    const rows = [
+        { id: 1, nombre: 'Efectivo' },
+        { id: 4, nombre: 'Yape' },
+    ];
+    let query;
+    const executor = {
+        async execute(sql, parameters) {
+            query = { sql, parameters };
+            return [rows, []];
+        },
+    };
+
+    assert.deepEqual(await ventaModel.listActivePaymentMethods(executor), rows);
+    assert.match(query.sql, /FROM metodos_pago/);
+    assert.match(query.sql, /WHERE activo = 1/);
+    assert.match(query.sql, /ORDER BY id/);
+    assert.deepEqual(query.parameters, []);
+});
+
+test('sale service groups product quantities and payment methods by sale', async (t) => {
+    const originalListSales = ventaModel.listSales;
+    ventaModel.listSales = async () => ({
+        sales: [
+            {
+                id: 81,
+                fecha: '2026-12-01 10:00:00',
+                usuarioId: 41,
+                usuario: 'cashier',
+                total: '9.00',
+                estado: 'COMPLETADA',
+            },
+            {
+                id: 82,
+                fecha: '2026-12-01 09:00:00',
+                usuarioId: 42,
+                usuario: 'manager',
+                total: '3.50',
+                estado: 'ANULADA',
+            },
+        ],
+        details: [
+            { ventaId: 81, productoId: 7, nombre: 'Arroz', cantidad: 2 },
+            { ventaId: 81, productoId: 8, nombre: 'Azúcar', cantidad: 1 },
+        ],
+        payments: [
+            { ventaId: 81, metodoPago: 'Efectivo' },
+            { ventaId: 81, metodoPago: 'Yape' },
+        ],
+    });
+    t.after(() => {
+        ventaModel.listSales = originalListSales;
+    });
+
+    assert.deepEqual(await ventaService.listSales(), [
+        {
+            id: 81,
+            fecha: '2026-12-01 10:00:00',
+            usuarioId: 41,
+            usuario: 'cashier',
+            total: '9.00',
+            estado: 'COMPLETADA',
+            productos: [
+                { productoId: 7, nombre: 'Arroz', cantidad: 2 },
+                { productoId: 8, nombre: 'Azúcar', cantidad: 1 },
+            ],
+            metodoPago: 'Efectivo, Yape',
+        },
+        {
+            id: 82,
+            fecha: '2026-12-01 09:00:00',
+            usuarioId: 42,
+            usuario: 'manager',
+            total: '3.50',
+            estado: 'ANULADA',
+            productos: [],
+            metodoPago: null,
+        },
+    ]);
+});
+
+test('GET /api/ventas requires authentication and ventas.listar permission', async () => {
+    const originalSecret = process.env.JWT_SECRET;
+    const originalFindActiveUserById = authModel.findActiveUserById;
+    const originalListSales = ventaModel.listSales;
+    const secret = 'sales-list-test-secret-with-at-least-thirty-two-characters';
+    let role = 'CAJERO';
+    let listCalls = 0;
+    process.env.JWT_SECRET = secret;
+    authModel.findActiveUserById = async (id) => ({
+        id,
+        username: 'test-user',
+        role,
+    });
+    ventaModel.listSales = async () => {
+        listCalls += 1;
+        return { sales: [], details: [], payments: [] };
+    };
+    const token = jwt.sign({}, secret, { subject: '41', expiresIn: '1h' });
+
+    try {
+        await withServer(async (baseUrl) => {
+            const unauthenticated = await fetch(`${baseUrl}/api/ventas`);
+            assert.equal(unauthenticated.status, 401);
+
+            const authorized = await fetch(`${baseUrl}/api/ventas`, {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            assert.equal(authorized.status, 200);
+            assert.deepEqual((await authorized.json()).data, []);
+
+            role = 'ALMACENERO';
+            const forbidden = await fetch(`${baseUrl}/api/ventas`, {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            assert.equal(forbidden.status, 403);
+            assert.equal(listCalls, 1);
+        });
+    } finally {
+        authModel.findActiveUserById = originalFindActiveUserById;
+        ventaModel.listSales = originalListSales;
+        if (originalSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalSecret;
+        }
+    }
+});
+
+test('GET /api/ventas/metodos-pago requires authentication and metodos_pago.listar permission', async () => {
+    const originalSecret = process.env.JWT_SECRET;
+    const originalFindActiveUserById = authModel.findActiveUserById;
+    const originalListActivePaymentMethods = ventaModel.listActivePaymentMethods;
+    const secret = 'payment-methods-test-secret-with-at-least-thirty-two-characters';
+    let role = 'CAJERO';
+    let listCalls = 0;
+    process.env.JWT_SECRET = secret;
+    authModel.findActiveUserById = async (id) => ({
+        id,
+        username: 'test-user',
+        role,
+    });
+    ventaModel.listActivePaymentMethods = async () => {
+        listCalls += 1;
+        return [{ id: 1, nombre: 'Efectivo' }];
+    };
+    const token = jwt.sign({}, secret, { subject: '41', expiresIn: '1h' });
+
+    try {
+        await withServer(async (baseUrl) => {
+            const unauthenticated = await fetch(`${baseUrl}/api/ventas/metodos-pago`);
+            assert.equal(unauthenticated.status, 401);
+
+            const authorized = await fetch(`${baseUrl}/api/ventas/metodos-pago`, {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            assert.equal(authorized.status, 200);
+            assert.deepEqual((await authorized.json()).data, [
+                { id: 1, nombre: 'Efectivo' },
+            ]);
+
+            role = 'UNAUTHORIZED_ROLE';
+            const forbidden = await fetch(`${baseUrl}/api/ventas/metodos-pago`, {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            assert.equal(forbidden.status, 403);
+            assert.equal(listCalls, 1);
+        });
+    } finally {
+        authModel.findActiveUserById = originalFindActiveUserById;
+        ventaModel.listActivePaymentMethods = originalListActivePaymentMethods;
+        if (originalSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalSecret;
+        }
+    }
+});
+
+test('POST /api/ventas remains registered and responds successfully with mocked persistence', async (t) => {
+    const originalSecret = process.env.JWT_SECRET;
+    const originalFindActiveUserById = authModel.findActiveUserById;
+    const secret = 'sales-post-test-secret-with-at-least-thirty-two-characters';
+    process.env.JWT_SECRET = secret;
+    authModel.findActiveUserById = async (id) => ({
+        id,
+        username: 'test-cashier',
+        role: 'CAJERO',
+    });
+    withSaleMocks(t, {
+        products: [{ id: 7, precio_unitario: '12.35' }],
+    });
+    const token = jwt.sign({}, secret, { subject: '41', expiresIn: '1h' });
+
+    try {
+        await withServer(async (baseUrl) => {
+            const response = await fetch(`${baseUrl}/api/ventas`, {
+                method: 'POST',
+                headers: {
+                    authorization: `Bearer ${token}`,
+                    'content-type': 'application/json',
+                },
+                body: JSON.stringify({
+                    metodoPagoId: 1,
+                    detalles: [{ productoId: 7, cantidad: 1 }],
+                }),
+            });
+            const body = await response.json();
+
+            assert.equal(response.status, 201);
+            assert.equal(body.success, true);
+            assert.deepEqual(body.data, {
+                ventaId: 81,
+                total: '12.35',
+                estado: 'COMPLETADA',
+            });
+        });
+    } finally {
+        authModel.findActiveUserById = originalFindActiveUserById;
+        if (originalSecret === undefined) {
+            delete process.env.JWT_SECRET;
+        } else {
+            process.env.JWT_SECRET = originalSecret;
+        }
+    }
+});
 
 test('sale validator accepts product IDs and quantities without client prices', () => {
     const req = {
