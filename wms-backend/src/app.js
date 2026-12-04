@@ -17,6 +17,7 @@ const corsOrigins = new Set((process.env.CORS_ORIGIN || 'http://localhost:5500')
     .filter(Boolean));
 
 if (process.env.NODE_ENV !== 'production') {
+    corsOrigins.add('http://127.0.0.1:5500');
     corsOrigins.add('http://127.0.0.1:5501');
 }
 
