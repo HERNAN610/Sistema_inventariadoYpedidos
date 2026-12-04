@@ -37,6 +37,11 @@ const routes = {
         stylesheetUrl: null,
         moduleUrl: null,
     },
+    ventas: {
+        viewUrl: new URL('../../pages/ventas/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/ventas/ventas.css', import.meta.url),
+        moduleUrl: new URL('../../pages/ventas/ventas.js', import.meta.url),
+    },
     usuarios: {
         viewUrl: new URL('../../pages/usuarios/index.html', import.meta.url),
         stylesheetUrl: null,

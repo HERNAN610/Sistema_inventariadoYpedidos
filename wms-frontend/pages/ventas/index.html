@@ -1,0 +1,75 @@
+<section class="sales-page" aria-labelledby="salesTitle">
+    <header class="sales-heading">
+        <div>
+            <p class="sales-eyebrow">PUNTO DE VENTA</p>
+            <h1 id="salesTitle">Ventas y Caja</h1>
+            <p class="sales-intro">Busca productos y prepara una venta de prueba.</p>
+        </div>
+        <span class="sales-demo-badge">Modo de prueba</span>
+    </header>
+
+    <div class="sales-layout">
+        <section class="sales-products" aria-labelledby="productsTitle">
+            <div class="sales-section-heading">
+                <div>
+                    <h2 id="productsTitle">Productos</h2>
+                    <p>Selecciona un producto para agregarlo al carrito.</p>
+                </div>
+                <span id="productCount" class="sales-count" aria-live="polite"></span>
+            </div>
+
+            <label class="sales-search" for="productSearch">
+                <span aria-hidden="true">⌕</span>
+                <input
+                    id="productSearch"
+                    type="search"
+                    placeholder="Buscar por nombre o categoría..."
+                    autocomplete="off"
+                >
+            </label>
+
+            <div id="productList" class="sales-product-grid" aria-live="polite"></div>
+        </section>
+
+        <aside class="sales-cart" aria-labelledby="cartTitle">
+            <div class="sales-section-heading sales-cart-heading">
+                <div>
+                    <h2 id="cartTitle">Carrito</h2>
+                    <p id="cartItemCount">0 productos</p>
+                </div>
+                <span class="sales-cart-icon" aria-hidden="true">▤</span>
+            </div>
+
+            <div id="cartItems" class="sales-cart-items" aria-live="polite"></div>
+
+            <div class="sales-summary" aria-label="Resumen de la compra">
+                <div class="sales-summary-row">
+                    <span>Subtotal</span>
+                    <strong id="cartSubtotal">$0.00</strong>
+                </div>
+                <div class="sales-summary-row sales-total-row">
+                    <span>Total</span>
+                    <strong id="cartTotal">$0.00</strong>
+                </div>
+            </div>
+
+            <form id="checkoutForm" class="sales-checkout">
+                <label for="paymentMethod">Método de pago</label>
+                <select id="paymentMethod" name="paymentMethod">
+                    <option value="efectivo">Efectivo</option>
+                    <option value="tarjeta">Tarjeta</option>
+                    <option value="transferencia">Transferencia</option>
+                </select>
+
+                <button id="confirmSale" class="sales-confirm" type="submit" disabled>
+                    Confirmar venta de prueba
+                    <span aria-hidden="true">→</span>
+                </button>
+                <p class="sales-disclaimer">
+                    Esta demostración no registra ventas ni modifica inventario.
+                </p>
+                <p id="saleFeedback" class="sales-feedback" role="status" aria-live="polite"></p>
+            </form>
+        </aside>
+    </div>
+</section>
