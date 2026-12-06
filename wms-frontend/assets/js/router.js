@@ -14,8 +14,8 @@ const routes = {
     },
     productos: {
         viewUrl: new URL('../../pages/productos/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
+        stylesheetUrl: new URL('../../pages/productos/productos.css', import.meta.url),
+        moduleUrl: new URL('../../pages/productos/productos.js', import.meta.url),
     },
     categorias: {
         viewUrl: new URL('../../pages/categorias/index.html', import.meta.url),

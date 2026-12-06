@@ -1,4 +1,71 @@
-<section>
-    <h1>Productos</h1>
-    <p>Módulo en construcción.</p>
+<section class="products-page" aria-labelledby="productsTitle">
+    <header class="products-heading">
+        <div>
+            <p class="products-eyebrow">Almacén</p>
+            <h1 id="productsTitle">Consulta de productos</h1>
+            <p class="products-intro">Busca productos y consulta su stock y estado.</p>
+        </div>
+    </header>
+
+    <form class="products-filters" id="productsFilters">
+        <div class="products-search-field">
+            <label for="productsSearch">Buscar producto</label>
+            <input
+                id="productsSearch"
+                name="search"
+                type="search"
+                maxlength="100"
+                autocomplete="off"
+                placeholder="Nombre, SKU o código de barras"
+            >
+        </div>
+        <div class="products-state-field">
+            <label for="productsState">Estado</label>
+            <select id="productsState" name="activo">
+                <option value="">Todos</option>
+                <option value="1">Activos</option>
+                <option value="0">Inactivos</option>
+            </select>
+        </div>
+        <div class="products-filter-actions">
+            <button class="products-button products-button-primary" type="submit">
+                Buscar
+            </button>
+            <button class="products-button products-button-secondary" id="productsClear" type="button">
+                Limpiar
+            </button>
+        </div>
+    </form>
+
+    <p class="products-feedback" id="productsFeedback" role="status" aria-live="polite" hidden></p>
+
+    <div class="products-table-wrap">
+        <table class="products-table">
+            <caption class="visually-hidden">Listado de productos</caption>
+            <thead>
+                <tr>
+                    <th scope="col">SKU</th>
+                    <th scope="col">Código de barras</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Stock actual / mínimo</th>
+                    <th scope="col">Precio unitario</th>
+                    <th scope="col">Estado</th>
+                </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+        </table>
+    </div>
+
+    <nav class="products-pagination" aria-label="Paginación de productos">
+        <p id="productsPaginationSummary" aria-live="polite"></p>
+        <div class="products-pagination-actions">
+            <button class="products-button products-button-secondary" id="productsPrevious" type="button">
+                Anterior
+            </button>
+            <button class="products-button products-button-secondary" id="productsNext" type="button">
+                Siguiente
+            </button>
+        </div>
+    </nav>
 </section>
