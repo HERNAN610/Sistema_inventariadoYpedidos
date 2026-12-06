@@ -16,6 +16,13 @@ function sanitizeAuditData(value, visited = new WeakSet()) {
         return value;
     }
 
+    if (value instanceof Date) {
+        if (!Number.isFinite(value.getTime())) {
+            throw new TypeError('Las fechas de auditoría deben ser válidas.');
+        }
+        return value.toISOString();
+    }
+
     if (Array.isArray(value)) {
         if (visited.has(value)) {
             throw new TypeError('Los datos de auditoría no pueden contener ciclos.');

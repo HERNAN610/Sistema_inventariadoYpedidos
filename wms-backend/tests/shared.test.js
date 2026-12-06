@@ -109,6 +109,7 @@ test('audit service writes only schema-backed fields and removes sensitive data 
             descripcion: 'Actualización de inventario',
             datosAnteriores: {
                 stock_actual: 8,
+                created_at: new Date('2026-12-06T12:30:00.000Z'),
                 password_hash: 'must-not-be-recorded',
                 nested: { token: 'must-not-be-recorded', visible: true },
             },
@@ -120,6 +121,7 @@ test('audit service writes only schema-backed fields and removes sensitive data 
         assert.equal(receivedExecutor, executor);
         assert.deepEqual(receivedRecord.datosAnteriores, {
             stock_actual: 8,
+            created_at: '2026-12-06T12:30:00.000Z',
             nested: { visible: true },
         });
         assert.equal(receivedRecord.estado, 'EXITOSO');
@@ -147,6 +149,15 @@ test('audit service rejects invalid schema values and cyclic audit data', async 
             datosNuevos: cyclic,
         }),
         /no pueden contener ciclos/,
+    );
+
+    await assert.rejects(
+        auditService.recordAudit({
+            accion: 'ACTUALIZAR',
+            tablaAfectada: 'productos',
+            datosNuevos: { created_at: new Date(Number.NaN) },
+        }),
+        /fechas de auditoría deben ser válidas/,
     );
 });
 

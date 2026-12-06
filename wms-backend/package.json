@@ -8,10 +8,11 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "check": "node scripts/check.js",
-    "test": "node --test"
+    "test": "node --test tests/app.test.js tests/auth.test.js tests/authorization.test.js tests/cash-movements.test.js tests/producto.test.js tests/shared.test.js",
+    "test:mysql": "node --env-file=.env.test --test tests/producto.mysql.test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.6.0"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
