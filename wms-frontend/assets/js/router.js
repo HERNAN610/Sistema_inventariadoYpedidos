@@ -76,6 +76,7 @@ export async function initializeRouter() {
     });
     window.addEventListener('wms:session-expired', () => {
         updateHeaderUser(null);
+        renderSidebar(null);
         if (getRoutePath() !== 'login') {
             window.location.hash = '#/login';
         }
@@ -117,6 +118,30 @@ function getLinkPath(link) {
         .toLowerCase();
 }
 
+function renderSidebar(user) {
+    const navigation = document.getElementById('moduleNavigation');
+    if (!navigation) return;
+
+    if (!user) {
+        navigation.querySelectorAll('.nav-item').forEach((item) => {
+            item.hidden = true;
+        });
+        return;
+    }
+
+    const permissions = new Set(
+        Array.isArray(user.permissions) ? user.permissions : [],
+    );
+
+    navigation.querySelectorAll('.nav-item').forEach((item) => {
+        const requiredPermission = item.dataset.permission;
+        const underConstruction = item.dataset.underConstruction === 'true';
+        const hasPermission = !requiredPermission || permissions.has(requiredPermission);
+
+        item.hidden = !hasPermission || underConstruction;
+    });
+}
+
 async function disposeCurrentPage() {
     const cleanup = currentCleanup;
     currentCleanup = null;
@@ -148,24 +173,29 @@ async function renderCurrentRoute() {
         if (!isLoginPage) {
             if (!getSessionToken()) {
                 updateHeaderUser(null);
+                renderSidebar(null);
                 window.location.hash = '#/login';
                 return;
             }
 
+            let user;
             try {
-                const user = await getCurrentUser();
+                user = await getCurrentUser();
                 if (currentNavigationId !== navigationId) return;
                 updateHeaderUser(user);
+                renderSidebar(user);
             } catch (error) {
                 if (currentNavigationId !== navigationId) return;
                 if (error.status === 401) {
                     clearSession();
                     updateHeaderUser(null);
+                    renderSidebar(null);
                     window.location.hash = '#/login';
                     return;
                 }
 
                 updateActiveLink(null);
+                renderSidebar(null);
                 appView.innerHTML = `
                     <section role="alert" aria-live="assertive">
                         <h1>No se pudo verificar tu sesión</h1>
@@ -178,8 +208,33 @@ async function renderCurrentRoute() {
                 appView.setAttribute('aria-busy', 'false');
                 return;
             }
+
+            if (route && route.permission && !user.permissions.includes(route.permission)) {
+                updateActiveLink(null);
+                appView.innerHTML = `
+                    <section role="alert">
+                        <h1>Acceso denegado</h1>
+                        <p>No tienes permisos para acceder a este módulo.</p>
+                    </section>
+                `;
+                appView.setAttribute('aria-busy', 'false');
+                return;
+            }
+
+            if (route && route.available === false) {
+                updateActiveLink(null);
+                appView.innerHTML = `
+                    <section>
+                        <h1>Módulo en construcción</h1>
+                        <p>Esta funcionalidad todavía no está disponible.</p>
+                    </section>
+                `;
+                appView.setAttribute('aria-busy', 'false');
+                return;
+            }
         } else {
             updateHeaderUser(null);
+            renderSidebar(null);
         }
 
         updateActiveLink(route ? path : null);

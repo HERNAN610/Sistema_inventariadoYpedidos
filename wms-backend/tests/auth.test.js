@@ -4,8 +4,18 @@ const jwt = require('jsonwebtoken');
 const test = require('node:test');
 
 const app = require('../src/app');
+const { PERMISSIONS, ROLES } = require('../src/config/permissions');
 const authModel = require('../src/models/administracion/auth/auth.model');
 const { requireAuth } = require('../src/middlewares/auth.middleware');
+
+function expectedPermissionsForRole(role) {
+    return Object.entries(PERMISSIONS)
+        .filter(([, allowedRoles]) => (
+            Array.isArray(allowedRoles) && allowedRoles.includes(role)
+        ))
+        .map(([permission]) => permission)
+        .sort();
+}
 
 const testSecret = 'test-secret-with-at-least-thirty-two-characters';
 
@@ -122,11 +132,49 @@ test('GET /api/auth/me returns safe active-user fields and the database role', a
                 role: 'CAJERO',
             });
             assert.deepEqual(Object.keys(body.data.user).sort(), ['id', 'role', 'username']);
+            assert.ok(Array.isArray(body.data.permissions));
+            assert.ok(body.data.permissions.every((permission) => typeof permission === 'string'));
+            assert.deepEqual(body.data.permissions, expectedPermissionsForRole('CAJERO'));
+            assert.equal(body.data.permissions.includes('usuarios.crear'), false);
             assert.equal(JSON.stringify(body).includes(token), false);
             assert.equal(JSON.stringify(body).includes('ADMINISTRADOR'), false);
             assert.match(activeUserQuery.query, /r\.nombre_rol AS role/);
             assert.match(activeUserQuery.query, /u\.activo = 1/);
             assert.deepEqual(activeUserQuery.parameters, [27]);
+        });
+    } finally {
+        authModel.findActiveUserById = originalFindActiveUserById;
+    }
+});
+
+test('GET /api/auth/me returns permissions matching the RBAC matrix for every defined role', async () => {
+    const originalFindActiveUserById = authModel.findActiveUserById;
+    process.env.JWT_SECRET = testSecret;
+    let activeRole = null;
+
+    authModel.findActiveUserById = async (id) => ({
+        id,
+        username: `user-${activeRole.toLowerCase()}`,
+        activo: 1,
+        role: activeRole,
+    });
+
+    try {
+        await withServer(async (baseUrl) => {
+            const token = jwt.sign({}, testSecret, { subject: '15', expiresIn: '1h' });
+
+            for (const role of Object.values(ROLES)) {
+                activeRole = role;
+                const response = await getCurrentUser(baseUrl, token);
+                const body = await response.json();
+
+                assert.equal(response.status, 200);
+                assert.equal(body.success, true);
+                assert.equal(body.data.user.role, role);
+                assert.ok(Array.isArray(body.data.permissions));
+                assert.ok(body.data.permissions.every((permission) => typeof permission === 'string'));
+                assert.deepEqual(body.data.permissions, expectedPermissionsForRole(role));
+            }
         });
     } finally {
         authModel.findActiveUserById = originalFindActiveUserById;
