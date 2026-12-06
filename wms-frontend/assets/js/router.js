@@ -1,5 +1,6 @@
 import { getCurrentUser } from '../../services/auth.js';
 import { clearSession, getSessionToken } from '../../services/session.js';
+import { renderSidebarMenu, updateActiveSidebarLink, isModuleAvailable } from './navigation.js';
 
 
 const routes = {
@@ -13,44 +14,7 @@ const routes = {
         stylesheetUrl: null,
         moduleUrl: null,
         permission: 'dashboard.ver',
-    },
-    productos: {
-        viewUrl: new URL('../../pages/productos/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
-        permission: 'productos.listar',
-    },
-    categorias: {
-        viewUrl: new URL('../../pages/categorias/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
-        permission: 'categorias.listar',
-    },
-    proveedores: {
-        viewUrl: new URL('../../pages/proveedores/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
-        permission: 'proveedores.listar',
-    },
-    inventario: {
-        viewUrl: new URL('../../pages/inventario/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
-        permission: 'inventario.listar',
-        available: false,
-    },
-    pedidos: {
-        viewUrl: new URL('../../pages/pedidos/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
-        available: false,
-    },
-    usuarios: {
-        viewUrl: new URL('../../pages/usuarios/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
-        permission: 'usuarios.listar',
-        available: false,
+        available: true,
     },
 };
 
@@ -76,7 +40,10 @@ export async function initializeRouter() {
     });
     window.addEventListener('wms:session-expired', () => {
         updateHeaderUser(null);
-        renderSidebar(null);
+        const navigation = document.getElementById('moduleNavigation');
+        if (navigation) {
+            renderSidebarMenu(navigation, null);
+        }
         if (getRoutePath() !== 'login') {
             window.location.hash = '#/login';
         }
@@ -93,53 +60,6 @@ export async function initializeRouter() {
 function getRoutePath() {
     const hashPath = window.location.hash.slice(1).split('?')[0];
     return hashPath.split('/').filter(Boolean).join('/').toLowerCase();
-}
-
-function updateActiveLink(activePath) {
-    document
-        .querySelectorAll('#moduleNavigation .nav-link[href^="#/"]')
-        .forEach((link) => {
-            const isActive = getLinkPath(link) === activePath;
-            link.classList.toggle('active', isActive);
-
-            if (isActive) {
-                link.setAttribute('aria-current', 'page');
-            } else {
-                link.removeAttribute('aria-current');
-            }
-        });
-}
-
-function getLinkPath(link) {
-    return link.hash.slice(1).split('?')[0]
-        .split('/')
-        .filter(Boolean)
-        .join('/')
-        .toLowerCase();
-}
-
-function renderSidebar(user) {
-    const navigation = document.getElementById('moduleNavigation');
-    if (!navigation) return;
-
-    if (!user) {
-        navigation.querySelectorAll('.nav-item').forEach((item) => {
-            item.hidden = true;
-        });
-        return;
-    }
-
-    const permissions = new Set(
-        Array.isArray(user.permissions) ? user.permissions : [],
-    );
-
-    navigation.querySelectorAll('.nav-item').forEach((item) => {
-        const requiredPermission = item.dataset.permission;
-        const underConstruction = item.dataset.underConstruction === 'true';
-        const hasPermission = !requiredPermission || permissions.has(requiredPermission);
-
-        item.hidden = !hasPermission || underConstruction;
-    });
 }
 
 async function disposeCurrentPage() {
@@ -170,10 +90,12 @@ async function renderCurrentRoute() {
         appView.setAttribute('aria-busy', 'true');
         appView.innerHTML = '<p>Comprobando acceso…</p>';
 
+        const navigation = document.getElementById('moduleNavigation');
+
         if (!isLoginPage) {
             if (!getSessionToken()) {
                 updateHeaderUser(null);
-                renderSidebar(null);
+                if (navigation) renderSidebarMenu(navigation, null);
                 window.location.hash = '#/login';
                 return;
             }
@@ -183,19 +105,19 @@ async function renderCurrentRoute() {
                 user = await getCurrentUser();
                 if (currentNavigationId !== navigationId) return;
                 updateHeaderUser(user);
-                renderSidebar(user);
+                if (navigation) renderSidebarMenu(navigation, user, path);
             } catch (error) {
                 if (currentNavigationId !== navigationId) return;
                 if (error.status === 401) {
                     clearSession();
                     updateHeaderUser(null);
-                    renderSidebar(null);
+                    if (navigation) renderSidebarMenu(navigation, null);
                     window.location.hash = '#/login';
                     return;
                 }
 
-                updateActiveLink(null);
-                renderSidebar(null);
+                if (navigation) updateActiveSidebarLink(navigation, null);
+                if (navigation) renderSidebarMenu(navigation, null);
                 appView.innerHTML = `
                     <section role="alert" aria-live="assertive">
                         <h1>No se pudo verificar tu sesión</h1>
@@ -210,7 +132,7 @@ async function renderCurrentRoute() {
             }
 
             if (route && route.permission && !user.permissions.includes(route.permission)) {
-                updateActiveLink(null);
+                if (navigation) updateActiveSidebarLink(navigation, null);
                 appView.innerHTML = `
                     <section role="alert">
                         <h1>Acceso denegado</h1>
@@ -222,7 +144,7 @@ async function renderCurrentRoute() {
             }
 
             if (route && route.available === false) {
-                updateActiveLink(null);
+                if (navigation) updateActiveSidebarLink(navigation, null);
                 appView.innerHTML = `
                     <section>
                         <h1>Módulo en construcción</h1>
@@ -232,12 +154,29 @@ async function renderCurrentRoute() {
                 appView.setAttribute('aria-busy', 'false');
                 return;
             }
+
+            // Para rutas no definidas en routes, verificar si existen en navigation.js y están en construcción
+            if (!route && navigation) {
+                const { getNavigationItemByPath } = await import('./navigation.js');
+                const navItem = getNavigationItemByPath(path);
+                if (navItem && !navItem.available) {
+                    if (navigation) updateActiveSidebarLink(navigation, null);
+                    appView.innerHTML = `
+                        <section>
+                            <h1>Módulo en construcción</h1>
+                            <p>Esta funcionalidad todavía no está disponible.</p>
+                        </section>
+                    `;
+                    appView.setAttribute('aria-busy', 'false');
+                    return;
+                }
+            }
         } else {
             updateHeaderUser(null);
-            renderSidebar(null);
+            if (navigation) renderSidebarMenu(navigation, null);
         }
 
-        updateActiveLink(route ? path : null);
+        if (navigation) updateActiveSidebarLink(navigation, route ? path : null);
 
         const viewUrl = route ? route.viewUrl : notFoundUrl;
         const response = await fetch(viewUrl);
@@ -302,7 +241,8 @@ async function renderCurrentRoute() {
             currentStylesheet.remove();
             currentStylesheet = null;
         }
-        updateActiveLink(null);
+        const navigation = document.getElementById('moduleNavigation');
+        if (navigation) updateActiveSidebarLink(navigation, null);
         appView.innerHTML = '<p role="alert">No se pudo cargar esta vista.</p>';
         appView.setAttribute('aria-busy', 'false');
     }
