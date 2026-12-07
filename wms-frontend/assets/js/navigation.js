@@ -53,6 +53,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'usuarios.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Gestiona las cuentas de usuario del sistema, sus datos de acceso y la asignación de roles.',
     },
     {
         id: 'roles',
@@ -63,6 +64,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'roles.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Administra los roles y los permisos que definen a qué módulos puede acceder cada usuario.',
     },
     {
         id: 'auditorias',
@@ -73,6 +75,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'auditorias.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Consulta el registro de acciones y eventos realizados por los usuarios en el sistema.',
     },
     {
         id: 'reportes',
@@ -83,6 +86,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'reportes.ver',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Genera reportes de compras y caja para el análisis de la operación del negocio.',
     },
 
     // ALMACÉN
@@ -95,6 +99,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'productos.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Administra el catálogo de productos, incluyendo sus datos, unidades y precios.',
     },
     {
         id: 'categorias',
@@ -105,6 +110,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'categorias.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Organiza los productos en categorías para su clasificación y búsqueda.',
     },
     {
         id: 'proveedores',
@@ -115,6 +121,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'proveedores.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Gestiona la información de contacto y datos de los proveedores de mercadería.',
     },
     {
         id: 'ingresos',
@@ -125,6 +132,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'ingresos.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Registra el ingreso de mercadería al almacén proveniente de los proveedores.',
     },
     {
         id: 'inventario',
@@ -135,6 +143,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'inventario.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Consulta y controla el stock disponible de los productos almacenados.',
     },
     {
         id: 'kardex',
@@ -145,6 +154,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'kardex.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Muestra el historial de movimientos de entrada y salida de cada producto.',
     },
 
     // VENTAS Y CAJA
@@ -157,6 +167,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'ventas.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Registra y gestiona las ventas realizadas en el punto de venta.',
     },
     {
         id: 'cajas',
@@ -167,6 +178,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'cajas.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Administra las cajas registradoras físicas del negocio.',
     },
     {
         id: 'turnos',
@@ -177,6 +189,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'turnos.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Controla la apertura y el cierre de turnos de caja por usuario.',
     },
     {
         id: 'metodos_pago',
@@ -187,6 +200,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'metodos_pago.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Define los métodos de pago disponibles para las ventas.',
     },
     {
         id: 'pagos',
@@ -197,6 +211,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'pagos.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Registra los pagos asociados a las ventas realizadas.',
     },
     {
         id: 'movimientos_caja',
@@ -207,6 +222,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         permission: 'movimientos_caja.listar',
         available: false,
         constructionLabel: 'En construcción',
+        description: 'Registra los ingresos y egresos de efectivo de cada caja.',
     },
 ]);
 
@@ -391,49 +407,33 @@ export function renderSidebarMenu(container, user, activePath = null) {
             itemLi.className = 'nav-item';
             itemLi.dataset.id = item.id;
 
-            if (item.available) {
-                const link = document.createElement('a');
-                link.className = 'nav-link';
-                link.href = item.path;
-                link.dataset.path = normalizePath(item.path);
+            // Todos los módulos autorizados se representan como enlaces navegables.
+            // Los módulos en construcción conservan el indicador visual «En construcción».
+            const link = document.createElement('a');
+            link.className = 'nav-link';
+            link.href = item.path;
+            link.dataset.path = normalizePath(item.path);
 
-                const iconSpan = document.createElement('span');
-                iconSpan.className = 'nav-icon';
-                iconSpan.setAttribute('aria-hidden', 'true');
-                iconSpan.textContent = item.icon;
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'nav-icon';
+            iconSpan.setAttribute('aria-hidden', 'true');
+            iconSpan.textContent = item.icon;
 
-                const labelP = document.createElement('p');
-                labelP.textContent = item.label;
+            const labelP = document.createElement('p');
+            labelP.textContent = item.label;
 
-                link.appendChild(iconSpan);
-                link.appendChild(labelP);
-                itemLi.appendChild(link);
-            } else {
-                const disabledBtn = document.createElement('button');
-                disabledBtn.type = 'button';
-                disabledBtn.className = 'nav-link nav-link-disabled';
-                disabledBtn.disabled = true;
-                disabledBtn.setAttribute('aria-disabled', 'true');
-                disabledBtn.setAttribute('tabindex', '-1');
-                disabledBtn.title = `${item.label} (${item.constructionLabel || 'En construcción'})`;
+            link.appendChild(iconSpan);
+            link.appendChild(labelP);
 
-                const iconSpan = document.createElement('span');
-                iconSpan.className = 'nav-icon';
-                iconSpan.setAttribute('aria-hidden', 'true');
-                iconSpan.textContent = item.icon;
-
-                const labelP = document.createElement('p');
-                labelP.textContent = item.label;
-
+            if (!item.available) {
                 const badgeSpan = document.createElement('span');
                 badgeSpan.className = 'construction-badge';
                 badgeSpan.textContent = item.constructionLabel || 'En construcción';
-
-                disabledBtn.appendChild(iconSpan);
-                disabledBtn.appendChild(labelP);
-                disabledBtn.appendChild(badgeSpan);
-                itemLi.appendChild(disabledBtn);
+                link.appendChild(badgeSpan);
+                link.title = `${item.label} (${item.constructionLabel || 'En construcción'})`;
             }
+
+            itemLi.appendChild(link);
 
             itemsUl.appendChild(itemLi);
         });

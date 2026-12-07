@@ -1,6 +1,6 @@
 import { getCurrentUser } from '../../services/auth.js';
 import { clearSession, getSessionToken } from '../../services/session.js';
-import { renderSidebarMenu, updateActiveSidebarLink, isModuleAvailable } from './navigation.js';
+import { renderSidebarMenu, updateActiveSidebarLink, isModuleAvailable, getNavigationItemByPath } from './navigation.js';
 
 
 const routes = {
@@ -20,6 +20,7 @@ const routes = {
 
 
 const notFoundUrl = new URL('../../pages/404.html', import.meta.url);
+const provisionalTemplateUrl = new URL('../../pages/provisional/index.html', import.meta.url);
 let appView;
 let currentCleanup = null;
 let currentStylesheet = null;
@@ -131,7 +132,16 @@ async function renderCurrentRoute() {
                 return;
             }
 
-            if (route && route.permission && !user.permissions.includes(route.permission)) {
+            // Catálogo de navegación: resuelve rutas que no están definidas explícitamente.
+            const navItem = route ? null : getNavigationItemByPath(path);
+
+            // Permiso requerido, tanto para rutas explícitas como para módulos del catálogo.
+            const requiredPermission = route && route.permission
+                ? route.permission
+                : (navItem ? navItem.permission : null);
+
+            // Validación de permisos uniforme (aplica también al acceso directo por URL).
+            if (requiredPermission && !user.permissions.includes(requiredPermission)) {
                 if (navigation) updateActiveSidebarLink(navigation, null);
                 appView.innerHTML = `
                     <section role="alert">
@@ -155,21 +165,19 @@ async function renderCurrentRoute() {
                 return;
             }
 
-            // Para rutas no definidas en routes, verificar si existen en navigation.js y están en construcción
-            if (!route && navigation) {
-                const { getNavigationItemByPath } = await import('./navigation.js');
-                const navItem = getNavigationItemByPath(path);
-                if (navItem && !navItem.available) {
-                    if (navigation) updateActiveSidebarLink(navigation, null);
-                    appView.innerHTML = `
-                        <section>
-                            <h1>Módulo en construcción</h1>
-                            <p>Esta funcionalidad todavía no está disponible.</p>
-                        </section>
-                    `;
-                    appView.setAttribute('aria-busy', 'false');
-                    return;
+            // Módulo conocido del catálogo sin vista propia: página provisional reutilizable.
+            if (navItem && navItem.available === false) {
+                const templateResponse = await fetch(provisionalTemplateUrl);
+                if (!templateResponse.ok) {
+                    throw new Error(`No se pudo cargar la vista provisional (${templateResponse.status}).`);
                 }
+                const provisionalMarkup = await templateResponse.text();
+                if (currentNavigationId !== navigationId) return;
+                appView.innerHTML = provisionalMarkup;
+                populateProvisionalView(appView, navItem);
+                if (navigation) updateActiveSidebarLink(navigation, path);
+                appView.setAttribute('aria-busy', 'false');
+                return;
             }
         } else {
             updateHeaderUser(null);
@@ -251,6 +259,22 @@ async function renderCurrentRoute() {
 function updateHeaderUser(user) {
     const headerUser = document.getElementById('headerUser');
     if (headerUser) headerUser.textContent = user ? user.username : '';
+}
+
+/**
+ * Completa la plantilla provisional reutilizable con los datos del módulo del catálogo.
+ * @param {HTMLElement} root
+ * @param {object} item
+ */
+function populateProvisionalView(root, item) {
+    const nameEl = root.querySelector('[data-module-name]');
+    if (nameEl) nameEl.textContent = item.label;
+
+    const descriptionEl = root.querySelector('[data-module-description]');
+    if (descriptionEl) descriptionEl.textContent = item.description || '';
+
+    const statusEl = root.querySelector('[data-module-status]');
+    if (statusEl) statusEl.textContent = item.constructionLabel || 'En construcción';
 }
 
 function loadStylesheet(url) {
