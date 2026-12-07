@@ -2,9 +2,17 @@
     <header class="products-heading">
         <div>
             <p class="products-eyebrow">Almacén</p>
-            <h1 id="productsTitle">Consulta de productos</h1>
-            <p class="products-intro">Busca productos y consulta su stock y estado.</p>
+            <h1 id="productsTitle">Productos</h1>
+            <p class="products-intro">Administra productos y consulta su stock y estado.</p>
         </div>
+        <button
+            class="products-button products-button-primary"
+            id="createProductButton"
+            type="button"
+            hidden
+        >
+            Nuevo producto
+        </button>
     </header>
 
     <form class="products-filters" id="productsFilters">
@@ -25,6 +33,12 @@
                 <option value="">Todos</option>
                 <option value="1">Activos</option>
                 <option value="0">Inactivos</option>
+            </select>
+        </div>
+        <div class="products-category-field" id="productsCategoryFilterField" hidden>
+            <label for="productsCategoryFilter">Categoría</label>
+            <select id="productsCategoryFilter" name="categoriaId">
+                <option value="">Todas</option>
             </select>
         </div>
         <div class="products-filter-actions">
@@ -51,6 +65,7 @@
                     <th scope="col">Stock actual / mínimo</th>
                     <th scope="col">Precio unitario</th>
                     <th scope="col">Estado</th>
+                    <th scope="col" id="productsActionsHeader" hidden>Acciones</th>
                 </tr>
             </thead>
             <tbody id="productsTableBody"></tbody>
@@ -68,4 +83,94 @@
             </button>
         </div>
     </nav>
+
+    <div
+        class="products-modal"
+        id="productModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="productModalTitle"
+        hidden
+    >
+        <div class="products-modal-backdrop" data-close-product-modal></div>
+        <section class="products-modal-panel">
+            <header class="products-modal-header">
+                <h2 id="productModalTitle">Nuevo producto</h2>
+                <button
+                    class="products-modal-close"
+                    type="button"
+                    aria-label="Cerrar"
+                    data-close-product-modal
+                >×</button>
+            </header>
+
+            <form class="products-form" id="productForm" novalidate>
+                <p class="products-form-error" id="productFormError" role="alert" hidden></p>
+
+                <div class="products-form-grid">
+                    <div class="products-form-field">
+                        <label for="productSku">SKU *</label>
+                        <input id="productSku" name="codigo_sku" type="text" maxlength="50" required>
+                    </div>
+                    <div class="products-form-field">
+                        <label for="productBarcode">Código de barras</label>
+                        <input id="productBarcode" name="codigo_barras" type="text" maxlength="50">
+                    </div>
+                    <div class="products-form-field products-form-field-wide">
+                        <label for="productName">Nombre *</label>
+                        <input id="productName" name="nombre" type="text" maxlength="150" required>
+                    </div>
+                    <div class="products-form-field products-form-field-wide">
+                        <label for="productDescription">Descripción</label>
+                        <textarea id="productDescription" name="descripcion" rows="3" maxlength="5000"></textarea>
+                    </div>
+                    <div class="products-form-field">
+                        <label for="productCategory">Categoría</label>
+                        <select id="productCategory" name="categoria_id">
+                            <option value="">Sin categoría</option>
+                        </select>
+                    </div>
+                    <div class="products-form-field">
+                        <label for="productMinimumStock">Stock mínimo *</label>
+                        <input
+                            id="productMinimumStock"
+                            name="stock_minimo"
+                            type="number"
+                            min="0"
+                            max="2147483647"
+                            step="1"
+                            required
+                        >
+                    </div>
+                    <div class="products-form-field">
+                        <label for="productPrice">Precio unitario *</label>
+                        <input
+                            id="productPrice"
+                            name="precio_unitario"
+                            type="number"
+                            min="0"
+                            max="99999999.99"
+                            step="0.01"
+                            inputmode="decimal"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <p class="products-form-note">El stock actual se administra desde Inventario.</p>
+                <footer class="products-form-actions">
+                    <button
+                        class="products-button products-button-secondary"
+                        type="button"
+                        data-close-product-modal
+                    >
+                        Cancelar
+                    </button>
+                    <button class="products-button products-button-primary" id="saveProductButton" type="submit">
+                        Guardar
+                    </button>
+                </footer>
+            </form>
+        </section>
+    </div>
 </section>

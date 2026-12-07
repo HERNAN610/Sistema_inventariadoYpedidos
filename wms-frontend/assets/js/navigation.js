@@ -108,8 +108,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ALMACÉN',
         icon: '🏷️',
         permission: 'categorias.listar',
-        available: false,
-        constructionLabel: 'En construcción',
+        available: true,
+        constructionLabel: null,
         description: 'Organiza los productos en categorías para su clasificación y búsqueda.',
     },
     {
@@ -119,8 +119,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ALMACÉN',
         icon: '🚚',
         permission: 'proveedores.listar',
-        available: false,
-        constructionLabel: 'En construcción',
+        available: true,
+        constructionLabel: null,
         description: 'Gestiona la información de contacto y datos de los proveedores de mercadería.',
     },
     {

@@ -23,6 +23,20 @@ const routes = {
         permission: 'usuarios.listar',
         available: true,
     },
+    categorias: {
+        viewUrl: new URL('../../pages/categorias/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/categorias/categorias.css', import.meta.url),
+        moduleUrl: new URL('../../pages/categorias/categorias.js', import.meta.url),
+        permission: 'categorias.listar',
+        available: true,
+    },
+    proveedores: {
+        viewUrl: new URL('../../pages/proveedores/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/proveedores/proveedores.css', import.meta.url),
+        moduleUrl: new URL('../../pages/proveedores/proveedores.js', import.meta.url),
+        permission: 'proveedores.listar',
+        available: true,
+    },
 };
 
 

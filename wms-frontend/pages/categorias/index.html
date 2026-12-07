@@ -1,0 +1,168 @@
+<section class="categories-page" aria-labelledby="categoriesTitle">
+    <header class="categories-heading">
+        <div>
+            <p class="categories-eyebrow">Almacén</p>
+            <h1 id="categoriesTitle">Categorías</h1>
+            <p class="categories-intro">Organiza y consulta las categorías de productos.</p>
+        </div>
+        <button
+            class="categories-button categories-button-primary"
+            id="createCategoryButton"
+            type="button"
+            hidden
+        >
+            Nueva categoría
+        </button>
+    </header>
+
+    <form class="categories-filters" id="categoriesFilters">
+        <div class="categories-search-field">
+            <label for="categoriesSearch">Buscar categoría</label>
+            <input
+                id="categoriesSearch"
+                name="search"
+                type="search"
+                maxlength="100"
+                autocomplete="off"
+                placeholder="Nombre de la categoría"
+            >
+        </div>
+        <div class="categories-state-field">
+            <label for="categoriesState">Estado</label>
+            <select id="categoriesState" name="activo">
+                <option value="">Todas</option>
+                <option value="1">Activas</option>
+                <option value="0">Inactivas</option>
+            </select>
+        </div>
+        <div class="categories-filter-actions">
+            <button class="categories-button categories-button-primary" type="submit">
+                Buscar
+            </button>
+            <button
+                class="categories-button categories-button-secondary"
+                id="clearCategoriesFilters"
+                type="button"
+            >
+                Limpiar
+            </button>
+        </div>
+    </form>
+
+    <p
+        class="categories-feedback"
+        id="categoriesFeedback"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></p>
+
+    <div class="categories-table-wrap">
+        <table class="categories-table">
+            <caption class="categories-visually-hidden">Listado de categorías</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col">Productos asociados</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" id="categoryActionsHeader" hidden>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="categoriesTableBody"></tbody>
+        </table>
+    </div>
+
+    <nav class="categories-pagination" aria-label="Paginación de categorías">
+        <p id="categoriesPaginationSummary" aria-live="polite"></p>
+        <div class="categories-pagination-actions">
+            <button
+                class="categories-button categories-button-secondary"
+                id="previousCategoriesPage"
+                type="button"
+                disabled
+            >
+                Anterior
+            </button>
+            <button
+                class="categories-button categories-button-secondary"
+                id="nextCategoriesPage"
+                type="button"
+                disabled
+            >
+                Siguiente
+            </button>
+        </div>
+    </nav>
+
+    <div
+        class="category-modal"
+        id="categoryModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="categoryModalTitle"
+        hidden
+    >
+        <div class="category-modal-backdrop" data-close-category-modal></div>
+        <section class="category-modal-panel">
+            <header class="category-modal-header">
+                <h2 id="categoryModalTitle">Nueva categoría</h2>
+                <button
+                    class="category-modal-close"
+                    type="button"
+                    aria-label="Cerrar"
+                    data-close-category-modal
+                >×</button>
+            </header>
+
+            <form class="category-form" id="categoryForm" novalidate>
+                <p
+                    class="category-form-error"
+                    id="categoryFormError"
+                    role="alert"
+                    hidden
+                ></p>
+
+                <div class="category-form-field">
+                    <label for="categoryName">Nombre *</label>
+                    <input
+                        id="categoryName"
+                        name="nombre"
+                        type="text"
+                        minlength="2"
+                        maxlength="100"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="category-form-field">
+                    <label for="categoryDescription">Descripción</label>
+                    <textarea
+                        id="categoryDescription"
+                        name="descripcion"
+                        rows="4"
+                        maxlength="5000"
+                    ></textarea>
+                </div>
+
+                <footer class="category-form-actions">
+                    <button
+                        class="categories-button categories-button-secondary"
+                        type="button"
+                        data-close-category-modal
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        class="categories-button categories-button-primary"
+                        id="saveCategoryButton"
+                        type="submit"
+                    >
+                        Guardar
+                    </button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</section>
