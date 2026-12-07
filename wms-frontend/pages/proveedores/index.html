@@ -1,0 +1,203 @@
+<section class="providers-page" aria-labelledby="providersTitle">
+    <header class="providers-heading">
+        <div>
+            <p class="providers-eyebrow">Almacén</p>
+            <h1 id="providersTitle">Gestión de Proveedores</h1>
+            <p class="providers-intro">Consulta y administra la información de tus proveedores.</p>
+        </div>
+        <button
+            class="providers-button providers-button-primary"
+            id="createProviderButton"
+            type="button"
+            hidden
+        >
+            Nuevo proveedor
+        </button>
+    </header>
+
+    <form class="providers-filters" id="providersFilters">
+        <div class="providers-search-field">
+            <label for="providersSearch">Buscar proveedor</label>
+            <input
+                id="providersSearch"
+                name="search"
+                type="search"
+                maxlength="100"
+                autocomplete="off"
+                placeholder="RUC o razón social"
+            >
+        </div>
+        <div class="providers-filter-actions">
+            <button class="providers-button providers-button-primary" type="submit">
+                Buscar
+            </button>
+            <button
+                class="providers-button providers-button-secondary"
+                id="clearProvidersSearch"
+                type="button"
+            >
+                Limpiar
+            </button>
+        </div>
+    </form>
+
+    <p
+        class="providers-feedback"
+        id="providersFeedback"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></p>
+
+    <div class="providers-table-wrap">
+        <table class="providers-table">
+            <caption class="providers-visually-hidden">Listado de proveedores</caption>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">RUC</th>
+                    <th scope="col">Razón social</th>
+                    <th scope="col">Teléfono</th>
+                    <th scope="col">Correo electrónico</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" id="providerActionsHeader" hidden>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="providersTableBody"></tbody>
+        </table>
+    </div>
+
+    <nav class="providers-pagination" aria-label="Paginación de proveedores">
+        <p id="providersPaginationSummary" aria-live="polite"></p>
+        <div class="providers-pagination-actions">
+            <button
+                class="providers-button providers-button-secondary"
+                id="previousProvidersPage"
+                type="button"
+                disabled
+            >
+                Anterior
+            </button>
+            <button
+                class="providers-button providers-button-secondary"
+                id="nextProvidersPage"
+                type="button"
+                disabled
+            >
+                Siguiente
+            </button>
+        </div>
+    </nav>
+
+    <div
+        class="provider-modal"
+        id="providerModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="providerModalTitle"
+        hidden
+    >
+        <div class="provider-modal-backdrop" data-close-provider-modal></div>
+        <section class="provider-modal-panel">
+            <header class="provider-modal-header">
+                <h2 id="providerModalTitle">Nuevo proveedor</h2>
+                <button
+                    class="provider-modal-close"
+                    id="closeProviderModal"
+                    type="button"
+                    aria-label="Cerrar"
+                    data-close-provider-modal
+                >×</button>
+            </header>
+
+            <form class="provider-form" id="providerForm" novalidate>
+                <p
+                    class="provider-form-error"
+                    id="providerFormError"
+                    role="alert"
+                    hidden
+                ></p>
+
+                <div class="provider-form-field">
+                    <label for="providerRuc">RUC *</label>
+                    <input
+                        id="providerRuc"
+                        name="ruc"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{11}"
+                        minlength="11"
+                        maxlength="11"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="provider-form-field">
+                    <label for="providerBusinessName">Razón social *</label>
+                    <input
+                        id="providerBusinessName"
+                        name="razon_social"
+                        type="text"
+                        maxlength="150"
+                        autocomplete="organization"
+                        required
+                    >
+                </div>
+
+                <div class="provider-form-field">
+                    <label for="providerPhone">Teléfono</label>
+                    <input
+                        id="providerPhone"
+                        name="telefono"
+                        type="tel"
+                        maxlength="20"
+                        autocomplete="tel"
+                    >
+                </div>
+
+                <div class="provider-form-field">
+                    <label for="providerEmail">Correo electrónico</label>
+                    <input
+                        id="providerEmail"
+                        name="email"
+                        type="email"
+                        maxlength="100"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="provider-form-field">
+                    <label for="providerAddress">Dirección</label>
+                    <textarea
+                        id="providerAddress"
+                        name="direccion"
+                        rows="4"
+                        aria-describedby="providerAddressHint"
+                    ></textarea>
+                    <p class="provider-field-hint" id="providerAddressHint">
+                        Máximo 65.535 bytes en UTF-8.
+                    </p>
+                </div>
+
+                <footer class="provider-form-actions">
+                    <button
+                        class="providers-button providers-button-secondary"
+                        id="cancelProviderForm"
+                        type="button"
+                        data-close-provider-modal
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        class="providers-button providers-button-primary"
+                        id="saveProviderButton"
+                        type="submit"
+                    >
+                        Guardar
+                    </button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</section>

@@ -16,6 +16,13 @@ const routes = {
         permission: 'dashboard.ver',
         available: true,
     },
+    productos: {
+        viewUrl: new URL('../../pages/productos/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/productos/productos.css', import.meta.url),
+        moduleUrl: new URL('../../pages/productos/productos.js', import.meta.url),
+        permission: 'productos.listar',
+        available: true,
+    },
         usuarios: {
         viewUrl: new URL('../../pages/administracion/usuarios/index.html', import.meta.url),
         stylesheetUrl: new URL('../../pages/administracion/usuarios/usuarios.css', import.meta.url),
@@ -23,6 +30,7 @@ const routes = {
         permission: 'usuarios.listar',
         available: true,
     },
+
     auditorias: {
         viewUrl: new URL('../../pages/administracion/auditorias/index.html', import.meta.url),
         stylesheetUrl: new URL('../../pages/administracion/auditorias/auditorias.css', import.meta.url),
@@ -52,6 +60,21 @@ const routes = {
         permission: 'ventas.listar',
         available: true,
     },
+    categorias: {
+        viewUrl: new URL('../../pages/categorias/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/categorias/categorias.css', import.meta.url),
+        moduleUrl: new URL('../../pages/categorias/categorias.js', import.meta.url),
+        permission: 'categorias.listar',
+        available: true,
+    },
+    proveedores: {
+        viewUrl: new URL('../../pages/proveedores/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/proveedores/proveedores.css', import.meta.url),
+        moduleUrl: new URL('../../pages/proveedores/proveedores.js', import.meta.url),
+        permission: 'proveedores.listar',
+        available: true,
+    },
+
 };
 
 
