@@ -1,0 +1,400 @@
+﻿
+
+<section class="page-usuarios" aria-label="Listado de usuarios">
+
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">Usuarios</h1>
+            <p class="page-description">
+                Gestiona las cuentas de usuario del sistema y sus roles.
+            </p>
+        </div>
+
+        <div class="page-header-actions">
+            <button
+                type="button"
+                id="createUserBtn"
+                class="btn btn-primary"
+                hidden
+            >
+                Nuevo usuario
+            </button>
+        </div>
+    </header>
+
+    <div class="toolbar" role="search" aria-label="Filtros de usuarios">
+
+        <div class="toolbar-group toolbar-search">
+            <label for="searchInput" class="visually-hidden">
+                Buscar usuario o email
+            </label>
+            <input
+                type="search"
+                id="searchInput"
+                name="search"
+                placeholder="Buscar por username o email..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="toolbar-group toolbar-filters">
+
+            <div class="filter-row">
+
+                <div class="filter-item">
+                    <label for="filterRole" class="filter-label">Rol</label>
+                    <select id="filterRole" name="role" class="filter-select">
+                        <option value="">Todos los roles</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="filterActive" class="filter-label">Estado</label>
+                    <select id="filterActive" name="active" class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="true">Activos</option>
+                        <option value="false">Inactivos</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="filterDateFrom" class="filter-label">
+                        Registrado desde
+                    </label>
+                    <input type="date" id="filterDateFrom" name="dateFrom" class="filter-input">
+                </div>
+
+                <div class="filter-item">
+                    <label for="filterDateTo" class="filter-label">
+                        Registrado hasta
+                    </label>
+                    <input type="date" id="filterDateTo" name="dateTo" class="filter-input">
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button
+                    type="button"
+                    id="clearFiltersBtn"
+                    class="btn btn-secondary"
+                >
+                    Limpiar filtros
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="loadingState" class="loading-state" role="status" hidden>
+        <div class="spinner"></div>
+        <p>Cargando usuarios...</p>
+    </div>
+
+    <div id="errorState" class="error-state" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">⚠</div>
+        <p id="errorMessage"></p>
+        <button type="button" id="retryBtn" class="btn btn-primary">
+            Reintentar
+        </button>
+    </div>
+
+    <div id="tableContainer" class="table-container" hidden>
+
+        <div class="table-responsive">
+
+            <table id="usersTable" class="data-table" aria-label="Listado de usuarios">
+
+                <thead>
+                    <tr>
+                        <th scope="col" data-sort="id">
+                            <button type="button" class="sort-btn">
+                                ID <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" data-sort="username">
+                            <button type="button" class="sort-btn">
+                                Usuario <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" data-sort="email">
+                            <button type="button" class="sort-btn">
+                                Email <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col">Rol</th>
+
+                        <th scope="col">
+                            Estado
+                        </th>
+
+                        <th scope="col" data-sort="created_at">
+                            <button type="button" class="sort-btn">
+                                Registro <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" data-sort="updated_at">
+                            <button type="button" class="sort-btn">
+                                Actualización <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" class="actions-col" id="actionsHeader" hidden>
+                            Acciones
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div id="emptyState" class="empty-state" role="status" hidden>
+        <div class="empty-icon" aria-hidden="true">👥</div>
+        <p id="emptyMessage">No hay usuarios registrados.</p>
+    </div>
+
+    <nav id="paginationNav" class="pagination" aria-label="Paginación de usuarios" hidden>
+
+        <div class="pagination-info">
+            <span id="paginationInfo"></span>
+
+            <label for="pageSize" class="visually-hidden">
+                Registros por página
+            </label>
+
+            <select id="pageSize" class="page-size-select">
+                <option value="10">10 por página</option>
+                <option value="20">20 por página</option>
+                <option value="50">50 por página</option>
+                <option value="100">100 por página</option>
+            </select>
+        </div>
+
+        <div class="pagination-controls">
+
+            <button
+                type="button"
+                id="prevPageBtn"
+                class="btn btn-secondary"
+                disabled
+            >
+                Anterior
+            </button>
+
+            <span id="pageIndicator" class="page-indicator">
+                Página 1 de 1
+            </span>
+
+            <button
+                type="button"
+                id="nextPageBtn"
+                class="btn btn-secondary"
+                disabled
+            >
+                Siguiente
+            </button>
+
+        </div>
+
+    </nav>
+
+    <div id="createUserModal" class="modal" role="dialog" aria-modal="true"
+        aria-labelledby="createUserModalTitle" hidden>
+
+        <div class="modal-backdrop" data-modal-close></div>
+
+        <div class="modal-dialog" role="document">
+
+            <header class="modal-header">
+                <h2 id="createUserModalTitle" class="modal-title">Nuevo usuario</h2>
+                <button
+                    type="button"
+                    class="modal-close"
+                    aria-label="Cerrar"
+                    data-modal-close
+                >×</button>
+            </header>
+
+            <form id="createUserForm" class="modal-body" novalidate>
+
+                <div id="createUserFormError" class="form-alert form-alert-error" role="alert" hidden>
+                    <p id="createUserFormErrorText"></p>
+                </div>
+
+                <div class="form-field">
+                    <label for="createUsername" class="form-label">Usuario *</label>
+                    <input
+                        type="text"
+                        id="createUsername"
+                        name="username"
+                        class="filter-input"
+                        maxlength="50"
+                        autocomplete="off"
+                        required
+                    >
+                    <p class="form-field-error" id="createUsernameError" hidden></p>
+                </div>
+
+                <div class="form-field">
+                    <label for="createEmail" class="form-label">Email *</label>
+                    <input
+                        type="email"
+                        id="createEmail"
+                        name="email"
+                        class="filter-input"
+                        maxlength="100"
+                        autocomplete="off"
+                        required
+                    >
+                    <p class="form-field-error" id="createEmailError" hidden></p>
+                </div>
+
+                <div class="form-field">
+                    <label for="createPassword" class="form-label">Contraseña *</label>
+                    <input
+                        type="password"
+                        id="createPassword"
+                        name="password"
+                        class="filter-input"
+                        maxlength="72"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <p class="form-field-error" id="createPasswordError" hidden></p>
+                </div>
+
+                <div class="form-field">
+                    <label for="createRole" class="form-label">Rol *</label>
+                    <select id="createRole" name="roleId" class="filter-select" required>
+                        <option value="">Selecciona un rol</option>
+                    </select>
+                    <p class="form-field-error" id="createRoleError" hidden></p>
+                </div>
+
+            </form>
+
+            <footer class="modal-footer">
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-modal-close
+                >
+                    Cancelar
+                </button>
+                <button
+                    type="submit"
+                    form="createUserForm"
+                    id="createUserSubmitBtn"
+                    class="btn btn-primary"
+                >
+                    Crear usuario
+                </button>
+            </footer>
+
+        </div>
+
+    </div>
+
+    <div id="editUserModal" class="modal" role="dialog" aria-modal="true"
+        aria-labelledby="editUserModalTitle" hidden>
+
+        <div class="modal-backdrop" data-edit-modal-close></div>
+
+        <div class="modal-dialog" role="document">
+
+            <header class="modal-header">
+                <h2 id="editUserModalTitle" class="modal-title">Editar usuario</h2>
+                <button
+                    type="button"
+                    class="modal-close"
+                    aria-label="Cerrar"
+                    data-edit-modal-close
+                >×</button>
+            </header>
+
+            <form id="editUserForm" class="modal-body" novalidate>
+
+                <div id="editUserFormError" class="form-alert form-alert-error" role="alert" hidden>
+                    <p id="editUserFormErrorText"></p>
+                </div>
+
+                <div id="editUserLoading" class="loading-state" role="status" hidden>
+                    <div class="spinner"></div>
+                    <p>Cargando datos del usuario...</p>
+                </div>
+
+                <div id="editUserFields">
+
+                    <div class="form-field">
+                        <label for="editUsername" class="form-label">Usuario *</label>
+                        <input
+                            type="text"
+                            id="editUsername"
+                            name="username"
+                            class="filter-input"
+                            maxlength="50"
+                            autocomplete="off"
+                            required
+                        >
+                        <p class="form-field-error" id="editUsernameError" hidden></p>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="editEmail" class="form-label">Email *</label>
+                        <input
+                            type="email"
+                            id="editEmail"
+                            name="email"
+                            class="filter-input"
+                            maxlength="100"
+                            autocomplete="off"
+                            required
+                        >
+                        <p class="form-field-error" id="editEmailError" hidden></p>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="editRole" class="form-label">Rol *</label>
+                        <select id="editRole" name="roleId" class="filter-select" required>
+                            <option value="">Selecciona un rol</option>
+                        </select>
+                        <p class="form-field-error" id="editRoleError" hidden></p>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <footer class="modal-footer">
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-edit-modal-close
+                >
+                    Cancelar
+                </button>
+                <button
+                    type="submit"
+                    form="editUserForm"
+                    id="editUserSubmitBtn"
+                    class="btn btn-primary"
+                >
+                    Guardar cambios
+                </button>
+            </footer>
+
+        </div>
+
+    </div>
+
+</section>

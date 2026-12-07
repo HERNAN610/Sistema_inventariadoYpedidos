@@ -1,0 +1,502 @@
+import { apiFetch } from '../../../services/api.js';
+
+const DEBOUNCE_MS = 300;
+
+const DEFAULT_SORT_BY = 'created_at';
+const DEFAULT_SORT_ORDER = 'DESC';
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+const ALLOWED_LIMITS = [10, 20, 50, 100];
+const ALLOWED_SORT_FIELDS = ['id', 'username', 'email', 'created_at', 'updated_at'];
+const ALLOWED_SORT_ORDERS = ['ASC', 'DESC'];
+
+let currentRequestId = 0;
+let debounceTimer = null;
+
+const state = {
+    users: [],
+    pagination: {
+        page: DEFAULT_PAGE,
+        limit: DEFAULT_LIMIT,
+        totalRecords: 0,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPreviousPage: false,
+    },
+    filters: {
+        search: '',
+        role: '',
+        active: '',
+        dateFrom: '',
+        dateTo: '',
+        sortBy: DEFAULT_SORT_BY,
+        sortOrder: DEFAULT_SORT_ORDER,
+    },
+    roles: [],
+};
+
+export async function init(root) {
+    if (!(root instanceof HTMLElement)) {
+        throw new Error('El contenedor raíz no es un elemento HTML válido.');
+    }
+
+    cacheElements(root);
+    await loadRoles();
+    bindEvents();
+    await loadUsers();
+
+    return () => {
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+            debounceTimer = null;
+        }
+    };
+}
+
+function cacheElements(root) {
+    state.elements = {
+        root,
+        searchInput: root.querySelector('#searchInput'),
+        filterRole: root.querySelector('#filterRole'),
+        filterActive: root.querySelector('#filterActive'),
+        filterDateFrom: root.querySelector('#filterDateFrom'),
+        filterDateTo: root.querySelector('#filterDateTo'),
+        clearFiltersBtn: root.querySelector('#clearFiltersBtn'),
+        loadingState: root.querySelector('#loadingState'),
+        errorState: root.querySelector('#errorState'),
+        errorMessage: root.querySelector('#errorMessage'),
+        retryBtn: root.querySelector('#retryBtn'),
+        tableContainer: root.querySelector('#tableContainer'),
+        usersTableBody: root.querySelector('#usersTableBody'),
+        emptyState: root.querySelector('#emptyState'),
+        emptyMessage: root.querySelector('#emptyMessage'),
+        paginationNav: root.querySelector('#paginationNav'),
+        paginationInfo: root.querySelector('#paginationInfo'),
+        pageSize: root.querySelector('#pageSize'),
+        prevPageBtn: root.querySelector('#prevPageBtn'),
+        nextPageBtn: root.querySelector('#nextPageBtn'),
+        pageIndicator: root.querySelector('#pageIndicator'),
+        sortButtons: Array.from(root.querySelectorAll('.sort-btn')),
+    };
+}
+
+async function loadRoles() {
+    try {
+        const { getNavigationItemById } = await import('../../../assets/js/navigation.js');
+        const usuariosItem = getNavigationItemById('usuarios');
+        state.roles = [
+            'ADMINISTRADOR', 'SUPERVISOR', 'ALMACENERO', 'CAJERO',
+            'AUDITOR', 'ENCARGADO_COMPRAS', 'GERENTE', 'ASISTENTE',
+            'RESPONSABLE_CAJA', 'CONSULTOR'
+        ];
+        populateRoleFilter();
+    } catch (error) {
+        console.warn('No se pudieron cargar roles desde navegación:', error);
+        state.roles = [
+            'ADMINISTRADOR', 'SUPERVISOR', 'ALMACENERO', 'CAJERO',
+            'AUDITOR', 'ENCARGADO_COMPRAS', 'GERENTE', 'ASISTENTE',
+            'RESPONSABLE_CAJA', 'CONSULTOR'
+        ];
+        populateRoleFilter();
+    }
+}
+
+function populateRoleFilter() {
+    const select = state.elements.filterRole;
+    if (!select) return;
+
+    const currentValue = select.value;
+    select.innerHTML = '<option value="">Todos los roles</option>';
+
+    for (const role of state.roles) {
+        const option = document.createElement('option');
+        option.value = role;
+        option.textContent = role;
+        select.appendChild(option);
+    }
+
+    select.value = currentValue;
+}
+
+function bindEvents() {
+    const { searchInput, filterRole, filterActive, filterDateFrom, filterDateTo,
+            clearFiltersBtn, retryBtn, pageSize, prevPageBtn, nextPageBtn } = state.elements;
+
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                state.filters.search = searchInput.value.trim() || undefined;
+                state.pagination.page = DEFAULT_PAGE;
+                loadUsers();
+            }, DEBOUNCE_MS);
+        });
+    }
+
+    if (filterRole) {
+        filterRole.addEventListener('change', () => {
+            state.filters.role = filterRole.value || undefined;
+            state.pagination.page = DEFAULT_PAGE;
+            loadUsers();
+        });
+    }
+
+    if (filterActive) {
+        filterActive.addEventListener('change', () => {
+            state.filters.active = filterActive.value || undefined;
+            state.pagination.page = DEFAULT_PAGE;
+            loadUsers();
+        });
+    }
+
+    if (filterDateFrom) {
+        filterDateFrom.addEventListener('change', () => {
+            state.filters.dateFrom = filterDateFrom.value || undefined;
+            state.pagination.page = DEFAULT_PAGE;
+            loadUsers();
+        });
+    }
+
+    if (filterDateTo) {
+        filterDateTo.addEventListener('change', () => {
+            state.filters.dateTo = filterDateTo.value || undefined;
+            state.pagination.page = DEFAULT_PAGE;
+            loadUsers();
+        });
+    }
+
+    if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', () => {
+            resetFilters();
+        });
+    }
+
+    if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+            loadUsers();
+        });
+    }
+
+    if (pageSize) {
+        pageSize.addEventListener('change', () => {
+            const newLimit = parseInt(pageSize.value, 10);
+            if (ALLOWED_LIMITS.includes(newLimit)) {
+                state.pagination.limit = newLimit;
+                state.pagination.page = DEFAULT_PAGE;
+                loadUsers();
+            }
+        });
+    }
+
+    if (prevPageBtn) {
+        prevPageBtn.addEventListener('click', () => {
+            if (state.pagination.page > 1) {
+                state.pagination.page--;
+                loadUsers();
+            }
+        });
+    }
+
+    if (nextPageBtn) {
+        nextPageBtn.addEventListener('click', () => {
+            if (state.pagination.page < state.pagination.totalPages) {
+                state.pagination.page++;
+                loadUsers();
+            }
+        });
+    }
+
+    if (state.elements.sortButtons) {
+        state.elements.sortButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const th = btn.closest('th');
+                if (!th) return;
+                const sortBy = th.dataset.sort;
+                if (!sortBy || !ALLOWED_SORT_FIELDS.includes(sortBy)) return;
+
+                if (state.filters.sortBy === sortBy) {
+                    state.filters.sortOrder = state.filters.sortOrder === 'ASC' ? 'DESC' : 'ASC';
+                } else {
+                    state.filters.sortBy = sortBy;
+                    state.filters.sortOrder = DEFAULT_SORT_ORDER;
+                }
+                updateSortIndicators(sortBy);
+                loadUsers();
+            });
+        });
+    }
+}
+
+function resetFilters() {
+    state.filters = {
+        search: '',
+        role: '',
+        active: '',
+        dateFrom: '',
+        dateTo: '',
+        sortBy: DEFAULT_SORT_BY,
+        sortOrder: DEFAULT_SORT_ORDER,
+    };
+    state.pagination.page = DEFAULT_PAGE;
+
+    const { searchInput, filterRole, filterActive, filterDateFrom, filterDateTo, pageSize } = state.elements;
+
+    if (searchInput) searchInput.value = '';
+    if (filterRole) filterRole.value = '';
+    if (filterActive) filterActive.value = '';
+    if (filterDateFrom) filterDateFrom.value = '';
+    if (filterDateTo) filterDateTo.value = '';
+    if (pageSize) pageSize.value = DEFAULT_LIMIT;
+
+    updateSortIndicators(DEFAULT_SORT_BY);
+    loadUsers();
+}
+
+async function loadUsers() {
+    const requestId = ++currentRequestId;
+
+    showLoading(true);
+    hideError();
+    hideTable();
+    hideEmpty();
+
+    try {
+        const params = buildQueryParams();
+        const response = await apiFetch(`/usuarios${params}`);
+
+        if (requestId !== currentRequestId) return;
+
+        if (!response || !response.data) {
+            throw new Error('Respuesta inválida del servidor');
+        }
+
+        state.users = response.data.users || [];
+        state.pagination = { ...state.pagination, ...response.data.pagination };
+        state.filters = { ...state.filters, ...response.data.filters };
+
+        if (requestId !== currentRequestId) return;
+
+        renderUsers();
+        renderPagination();
+
+        if (state.users.length === 0) {
+            showEmpty(getEmptyMessage());
+        } else {
+            showTable();
+        }
+
+    } catch (error) {
+        if (requestId !== currentRequestId) return;
+        handleError(error);
+    }
+}
+
+function buildQueryParams() {
+    const params = new URLSearchParams();
+
+
+function renderUsers() {
+    const tbody = state.elements.usersTableBody;
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    if (state.users.length === 0) {
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    for (const user of state.users) {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+            <td>${escapeHtml(String(user.id))}</td>
+            <td>${escapeHtml(user.username)}</td>
+            <td>${escapeHtml(user.email)}</td>
+            <td>${escapeHtml(user.role)}</td>
+            <td><span class="status-badge ${user.active ? 'active' : 'inactive'}">${user.active ? 'Activo' : 'Inactivo'}</span></td>
+            <td>${formatDateTime(user.createdAt)}</td>
+            <td>${user.updatedAt ? formatDateTime(user.updatedAt) : '—'}</td>
+        `;
+
+        fragment.appendChild(tr);
+    }
+
+    tbody.appendChild(fragment);
+}
+
+function renderPagination() {
+    const { paginationInfo, pageSize, prevPageBtn, nextPageBtn, pageIndicator } = state.elements;
+
+    const { page, limit, totalRecords, totalPages, hasNextPage, hasPreviousPage } = state.pagination;
+
+    if (paginationInfo) {
+        const start = totalRecords === 0 ? 0 : (page - 1) * limit + 1;
+        const end = Math.min(page * limit, totalRecords);
+        paginationInfo.textContent = `Mostrando ${start} a ${end} de ${totalRecords} registros`;
+    }
+
+    if (pageSize) {
+        pageSize.value = String(limit);
+    }
+
+    if (prevPageBtn) {
+        prevPageBtn.disabled = !hasPreviousPage;
+    }
+
+    if (nextPageBtn) {
+        nextPageBtn.disabled = !hasNextPage;
+    }
+
+    if (pageIndicator) {
+        pageIndicator.textContent = `Página ${page} de ${totalPages || 1}`;
+    }
+
+    showPagination();
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatDateTime(isoString) {
+    if (!isoString) return '—';
+    try {
+        const date = new Date(isoString);
+        if (isNaN(date.getTime())) return '—';
+        return date.toLocaleString('es-ES', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+        });
+    } catch {
+        return '—';
+    }
+}
+
+function getEmptyMessage() {
+    const hasFilters = state.filters.search || state.filters.role || state.filters.active ||
+                       state.filters.dateFrom || state.filters.dateTo;
+    return hasFilters
+        ? 'No se encontraron usuarios con los filtros aplicados.'
+        : 'No hay usuarios registrados.';
+}
+
+function showLoading(show) {
+    const el = state.elements.loadingState;
+    if (el) el.hidden = !show;
+}
+
+function showError(message) {
+    const errorState = state.elements.errorState;
+    const errorMessage = state.elements.errorMessage;
+    if (errorMessage) errorMessage.textContent = message || 'Error desconocido';
+    if (errorState) errorState.hidden = false;
+    hideLoading();
+    hideTable();
+    hideEmpty();
+    hidePagination();
+}
+
+function hideError() {
+    const el = state.elements.errorState;
+    if (el) el.hidden = true;
+}
+
+function showTable() {
+    const el = state.elements.tableContainer;
+    if (el) el.hidden = false;
+}
+
+function hideTable() {
+    const el = state.elements.tableContainer;
+    if (el) el.hidden = true;
+}
+
+function showEmpty(message) {
+    const emptyState = state.elements.emptyState;
+    const emptyMessage = state.elements.emptyMessage;
+    if (emptyMessage) emptyMessage.textContent = message;
+    if (emptyState) emptyState.hidden = false;
+}
+
+function hideEmpty() {
+    const el = state.elements.emptyState;
+    if (el) el.hidden = true;
+}
+
+function showPagination() {
+    const el = state.elements.paginationNav;
+    if (el) el.hidden = false;
+}
+
+function hidePagination() {
+    const el = state.elements.paginationNav;
+    if (el) el.hidden = true;
+}
+
+function handleError(error) {
+    console.error('Error cargando usuarios:', error);
+
+    let message = 'Error al cargar la lista de usuarios.';
+
+    if (error.status === 401) {
+        message = 'Tu sesión ha expirado. Serás redirigido al inicio de sesión.';
+        setTimeout(() => {
+            window.location.hash = '#/login';
+        }, 2000);
+    } else if (error.status === 403) {
+        message = 'No tienes permisos para ver la lista de usuarios.';
+    } else if (error.status === 400 && error.errors?.length) {
+        message = `Error de validación: ${error.errors.map(e => e.message).join(', ')}`;
+    } else if (error.status === 429) {
+        message = 'Demasiadas solicitudes. Intenta nuevamente en unos momentos.';
+    } else if (error.status >= 500) {
+        message = 'Error del servidor. Intenta nuevamente más tarde.';
+    } else if (error.message) {
+        message = error.message;
+    }
+
+    showError(message);
+}
+
+function updateSortIndicators(activeSortBy) {
+    state.elements.sortButtons.forEach(btn => {
+        const th = btn.closest('th');
+        if (!th) return;
+        const sortBy = th.dataset.sort;
+        const indicator = btn.querySelector('.sort-indicator');
+        if (!indicator) return;
+
+        btn.classList.remove('active');
+        indicator.classList.remove('asc', 'desc');
+
+        if (sortBy === activeSortBy) {
+            btn.classList.add('active');
+            indicator.classList.add(state.filters.sortOrder === 'ASC' ? 'asc' : 'desc');
+        }
+    });
+}
+    if (state.filters.search) params.set('search', state.filters.search);
+    if (state.filters.role) params.set('role', state.filters.role);
+    if (state.filters.active !== undefined && state.filters.active !== '') params.set('active', state.filters.active);
+    if (state.filters.dateFrom) params.set('dateFrom', state.filters.dateFrom);
+    if (state.filters.dateTo) params.set('dateTo', state.filters.dateTo);
+    if (state.filters.sortBy) params.set('sortBy', state.filters.sortBy);
+    if (state.filters.sortOrder) params.set('sortOrder', state.filters.sortOrder);
+
+    params.set('page', String(state.pagination.page));
+    params.set('limit', String(state.pagination.limit));
+
+    const queryString = params.toString();
+    return queryString ? `?${queryString}` : '';
+}
+\
