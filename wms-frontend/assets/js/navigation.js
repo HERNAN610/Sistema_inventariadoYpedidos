@@ -97,8 +97,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ALMACÉN',
         icon: '📦',
         permission: 'productos.listar',
-        available: false,
-        constructionLabel: 'En construcción',
+        available: true,
+        constructionLabel: null,
         description: 'Administra el catálogo de productos, incluyendo sus datos, unidades y precios.',
     },
     {

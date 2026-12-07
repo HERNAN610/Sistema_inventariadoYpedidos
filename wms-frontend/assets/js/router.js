@@ -16,6 +16,13 @@ const routes = {
         permission: 'dashboard.ver',
         available: true,
     },
+    productos: {
+        viewUrl: new URL('../../pages/productos/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/productos/productos.css', import.meta.url),
+        moduleUrl: new URL('../../pages/productos/productos.js', import.meta.url),
+        permission: 'productos.listar',
+        available: true,
+    },
         usuarios: {
         viewUrl: new URL('../../pages/administracion/usuarios/index.html', import.meta.url),
         stylesheetUrl: new URL('../../pages/administracion/usuarios/usuarios.css', import.meta.url),
