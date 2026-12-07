@@ -1,0 +1,782 @@
+/* ============================================================
+   Estilos para la página de Usuarios - Parte 1: Base y Layout
+   ============================================================ */
+/* Respeta el atributo hidden controlado por JavaScript */
+[hidden] {
+    display: none !important;
+}
+.page-usuarios {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.page-header {
+    flex: 0 0 auto;
+}
+
+.page-title {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #202938;
+}
+
+.page-description {
+    margin: 0;
+    color: #526071;
+    font-size: 0.95rem;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #dfe4ea;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.toolbar-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.toolbar-search {
+    flex: 0 0 100%;
+    max-width: 400px;
+}
+
+.toolbar-filters {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 160px;
+}
+
+.filter-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #526071;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.filter-select,
+.filter-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #202938;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.filter-select:hover,
+.filter-input:hover {
+    border-color: #98a2b3;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+    outline: none;
+    border-color: #1d4e80;
+    box-shadow: 0 0 0 3px rgba(29, 78, 128, 0.15);
+}
+
+
+/* ============================================================
+   Estilos - Parte 2: Inputs de búsqueda, estados y tabla
+   ============================================================ */
+
+#searchInput {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    padding-left: 40px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='1.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") no-repeat 12px center;
+    background-size: 20px;
+    color: #202938;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#searchInput:hover {
+    border-color: #98a2b3;
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: #1d4e80;
+    box-shadow: 0 0 0 3px rgba(29, 78, 128, 0.15);
+}
+
+.loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    color: #526071;
+    font-size: 0.95rem;
+    gap: 12px;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #dfe4ea;
+    border-top-color: #1d4e80;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+    gap: 16px;
+    color: #b42318;
+    background: #fef3f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+.error-icon {
+    font-size: 2rem;
+}
+
+#errorMessage {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #b42318;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+    gap: 12px;
+    color: #526071;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    opacity: 0.5;
+}
+
+#emptyMessage {
+    margin: 0;
+    font-size: 1rem;
+    color: #526071;
+}
+
+.table-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    border: 1px solid #dfe4ea;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.data-table thead {
+    background: #f8fafc;
+}
+
+.data-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: #526071;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #dfe4ea;
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef1f5;
+    color: #202938;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+.sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.75rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: color 180ms ease;
+}
+
+.sort-btn:hover {
+    color: #1d4e80;
+}
+
+.sort-indicator {
+    display: inline-flex;
+    width: 12px;
+    height: 12px;
+    opacity: 0.4;
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.sort-indicator::before {
+    content: '';
+    display: block;
+    width: 0;
+    height: 0;
+    margin-left: 2px;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 5px solid currentColor;
+}
+
+.sort-indicator.asc::before {
+    border-bottom: none;
+    border-top: 5px solid currentColor;
+}
+
+/* ============================================================
+   Estilos - Parte 3: Paginación, utilidades y responsive
+   ============================================================ */
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #dfe4ea;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.pagination-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    color: #526071;
+}
+
+#paginationInfo {
+    font-size: 0.875rem;
+    color: #526071;
+}
+
+.page-size-select {
+    min-width: 160px;
+    padding: 8px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #202938;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.page-size-select:hover {
+    border-color: #98a2b3;
+}
+
+.page-size-select:focus {
+    outline: none;
+    border-color: #1d4e80;
+    box-shadow: 0 0 0 3px rgba(29, 78, 128, 0.15);
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-indicator {
+    min-width: 140px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #526071;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: #1d4e80;
+    color: #fff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    background: #183b61;
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(29, 78, 128, 0.25);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: #fff;
+    border-color: #d0d5dd;
+    color: #344054;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+    background: #f8fafc;
+    border-color: #98a2b3;
+}
+
+[data-page-stylesheet] {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .filter-row {
+        gap: 12px;
+    }
+
+    .filter-item {
+        min-width: 140px;
+    }
+}
+
+@media (max-width: 768px) {
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .toolbar-group {
+        width: 100%;
+    }
+
+    .filter-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .filter-item {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .filter-actions {
+        width: 100%;
+    }
+
+    #clearFiltersBtn {
+        width: 100%;
+    }
+
+    .pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pagination-info {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .pagination-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .page-indicator {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 640px) {
+    .page-title {
+        font-size: 1.25rem;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 10px 12px;
+        font-size: 0.8125rem;
+    }
+
+    .pagination {
+        padding: 12px;
+    }
+}
+
+.sort-indicator.desc::before {
+    border-bottom: 5px solid currentColor;
+    border-top: none;
+}
+
+.sort-btn:hover .sort-indicator,
+.sort-btn.active .sort-indicator {
+    opacity: 1;
+}
+
+th[data-sort] {
+    cursor: pointer;
+    user-select: none;
+}
+
+th[data-sort]:hover .sort-indicator {
+    opacity: 1;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.inactive {
+    background: #fef2f2;
+    color: #991b1b;
+}
+.filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid #eef1f5;
+    margin-top: 4px;
+}
+
+/* ============================================================
+   Estilos - Parte 4: Cabecera con acción y modal de creación
+   ============================================================ */
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-header-text {
+    flex: 1 1 auto;
+    min-width: 200px;
+}
+
+.page-header-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: #1d4e80;
+    border-color: #1d4e80;
+    color: #fff;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.55);
+}
+
+.modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 20px 40px rgba(16, 24, 40, 0.2);
+    overflow: hidden;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef1f5;
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #202938;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    color: #526071;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background-color 180ms ease, color 180ms ease;
+}
+
+.modal-close:hover,
+.modal-close:focus-visible {
+    background: #f1f5f9;
+    color: #202938;
+}
+
+.modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid #eef1f5;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #526071;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.form-field-error {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #b42318;
+}
+
+.form-field.has-error .filter-input,
+.form-field.has-error .filter-select {
+    border-color: #b42318;
+}
+
+.form-alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+}
+
+.form-alert p {
+    margin: 0;
+}
+
+.form-alert-error {
+    background: #fef3f2;
+    border: 1px solid #fecaca;
+    color: #b42318;
+}
+
+.form-alert-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #166534;
+}
+
+/* ============================================================
+   Estilos - Parte 5: Columna de acciones (Editar)
+   ============================================================ */
+
+.actions-col {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.data-table th.actions-col,
+.data-table td.actions-cell {
+    text-align: right;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 4px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #1d4e80;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn-action:hover,
+.btn-action:focus-visible {
+    background: #f1f5f9;
+    border-color: #98a2b3;
+}
+
+.btn-action:focus-visible {
+    outline: 3px solid rgba(29, 78, 128, 0.25);
+    outline-offset: 2px;
+}
+
+.btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#editUserFields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+@media (max-width: 640px) {
+    .modal {
+        padding: 12px;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+    }
+
+    .modal-footer .btn {
+        width: 100%;
+    }
+}

@@ -51,8 +51,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ADMINISTRACIÓN',
         icon: '👥',
         permission: 'usuarios.listar',
-        available: false,
-        constructionLabel: 'En construcción',
+        available: true,
+        constructionLabel: null,
         description: 'Gestiona las cuentas de usuario del sistema, sus datos de acceso y la asignación de roles.',
     },
     {
