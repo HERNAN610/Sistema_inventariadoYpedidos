@@ -1,22 +1,9 @@
 const express = require('express');
+const healthController = require('../controllers/health.controller');
+const authRoutes = require('./administracion/auth.routes');
 
 const router = express.Router();
-const moduleRoutes = [
-    ['/auth', require('./auth.routes')],
-    ['/products', require('./product.routes')],
-    ['/categories', require('./category.routes')],
-    ['/suppliers', require('./supplier.routes')],
-    ['/stock', require('./stock.routes')],
-    ['/orders', require('./order.routes')],
-    ['/dashboard', require('./dashboard.routes')],
-];
-
-router.get('/health', (req, res) => {
-    res.json({ status: 'ok' });
-});
-
-for (const [path, moduleRouter] of moduleRoutes) {
-    router.use(path, moduleRouter);
-}
+router.get('/health', healthController.getHealth);
+router.use('/auth', authRoutes);
 
 module.exports = router;

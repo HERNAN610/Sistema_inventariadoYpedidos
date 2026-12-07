@@ -1,26 +1,21 @@
 
-import { apiFetch } from '../../services/api.js';
+import { loadComponents } from './components.js';
+import { initializeRouter } from './router.js';
 
-console.log('JavaScript del frontend cargado');
-
-apiFetch('/health')
-    .then(data => {
-        console.log('Conexión con el backend:', data);
-    })
-    .catch(error => {
-        console.error('Error de conexión:', error);
-    });
-
-const sidebarToggle = document.getElementById('sidebarToggle');
-
-if (sidebarToggle) {
-    sidebarToggle.addEventListener('click', () => {
-        const collapsed = document.body.classList.toggle('sidebar-collapsed');
-
-        sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-        sidebarToggle.setAttribute(
-            'aria-label',
-            collapsed ? 'Mostrar menú lateral' : 'Ocultar menú lateral'
-        );
-    });
+async function initializeApp() {
+    try {
+        await loadComponents();
+        await initializeRouter();
+    } catch {
+        const appView = document.getElementById('app-view');
+        if (appView) {
+            appView.innerHTML = `
+                <p role="alert">
+                    No se pudo iniciar la aplicación. Recarga la página o inténtalo más tarde.
+                </p>
+            `;
+        }
+    }
 }
+
+initializeApp();
