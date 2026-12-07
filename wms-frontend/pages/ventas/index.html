@@ -1,0 +1,185 @@
+<section class="page-ventas" aria-label="Ventas">
+
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">Ventas</h1>
+            <p class="page-description">
+                Consulta el historial de ventas registradas en el sistema.
+            </p>
+            <p class="page-updated" id="ventasUpdated"></p>
+        </div>
+
+        <div class="page-header-actions">
+            <button type="button" id="refreshVentasBtn" class="btn btn-primary">
+                Actualizar
+            </button>
+        </div>
+    </header>
+
+    <div class="toolbar" role="search" aria-label="Filtros de ventas">
+
+        <div class="toolbar-group toolbar-search">
+            <label for="ventasSearchInput" class="visually-hidden">Buscar por vendedor u observación</label>
+            <input
+                type="search"
+                id="ventasSearchInput"
+                name="search"
+                placeholder="Buscar por vendedor u observación..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="toolbar-group toolbar-filters">
+
+            <div class="filter-row">
+
+                <div class="filter-item">
+                    <label for="ventasFilterEstado" class="filter-label">Estado</label>
+                    <select id="ventasFilterEstado" name="estado" class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="COMPLETADA">Completadas</option>
+                        <option value="ANULADA">Anuladas</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="ventasFilterDateFrom" class="filter-label">Desde</label>
+                    <input type="date" id="ventasFilterDateFrom" name="dateFrom" class="filter-input">
+                </div>
+
+                <div class="filter-item">
+                    <label for="ventasFilterDateTo" class="filter-label">Hasta</label>
+                    <input type="date" id="ventasFilterDateTo" name="dateTo" class="filter-input">
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="ventasClearFiltersBtn" class="btn btn-secondary">
+                    Limpiar filtros
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="ventasLoadingState" class="loading-state" role="status" hidden>
+        <div class="spinner"></div>
+        <p>Cargando ventas...</p>
+    </div>
+
+    <div id="ventasErrorState" class="error-state" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">⚠</div>
+        <p id="ventasErrorMessage"></p>
+        <button type="button" id="ventasRetryBtn" class="btn btn-primary">Reintentar</button>
+    </div>
+
+    <div id="ventasTableContainer" class="table-container" hidden>
+        <div class="table-responsive">
+            <table id="ventasTable" class="data-table" aria-label="Listado de ventas">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Vendedor</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="actions-col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="ventasTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="ventasEmptyState" class="empty-state" role="status" hidden>
+        <div class="empty-icon" aria-hidden="true">🛒</div>
+        <p id="ventasEmptyMessage">No hay ventas registradas.</p>
+    </div>
+
+    <nav id="ventasPaginationNav" class="pagination" aria-label="Paginación de ventas" hidden>
+        <div class="pagination-info">
+            <span id="ventasPaginationInfo"></span>
+            <label for="ventasPageSize" class="visually-hidden">Registros por página</label>
+            <select id="ventasPageSize" class="page-size-select">
+                <option value="10">10 por página</option>
+                <option value="20">20 por página</option>
+                <option value="50">50 por página</option>
+                <option value="100">100 por página</option>
+            </select>
+        </div>
+        <div class="pagination-controls">
+            <button type="button" id="ventasPrevPageBtn" class="btn btn-secondary" disabled>Anterior</button>
+            <span id="ventasPageIndicator" class="page-indicator">Página 1 de 1</span>
+            <button type="button" id="ventasNextPageBtn" class="btn btn-secondary" disabled>Siguiente</button>
+        </div>
+    </nav>
+
+    <div id="ventaDetailModal" class="modal" role="dialog" aria-modal="true"
+        aria-labelledby="ventaDetailModalTitle" hidden>
+
+        <div class="modal-backdrop" data-venta-detail-close></div>
+
+        <div class="modal-dialog" role="document">
+
+            <header class="modal-header">
+                <h2 id="ventaDetailModalTitle" class="modal-title">Detalle de venta</h2>
+                <button type="button" class="modal-close" aria-label="Cerrar" data-venta-detail-close>×</button>
+            </header>
+
+            <div class="modal-body">
+
+                <div id="ventaDetailLoading" class="loading-state" role="status" hidden>
+                    <div class="spinner"></div>
+                    <p>Cargando detalle...</p>
+                </div>
+
+                <div id="ventaDetailError" class="form-alert form-alert-error" role="alert" hidden>
+                    <p id="ventaDetailErrorText"></p>
+                </div>
+
+                <div id="ventaDetailContent" hidden>
+                    <dl id="ventaDetailSummary" class="detail-list"></dl>
+
+                    <h3 class="detail-block-title">Productos</h3>
+                    <div class="table-responsive">
+                        <table class="data-table" aria-label="Productos de la venta">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col" class="num">Cantidad</th>
+                                    <th scope="col" class="num">Precio</th>
+                                    <th scope="col" class="num">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventaDetailItems"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="detail-block-title">Pagos</h3>
+                    <div class="table-responsive">
+                        <table class="data-table" aria-label="Pagos de la venta">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Método</th>
+                                    <th scope="col">Referencia</th>
+                                    <th scope="col" class="num">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventaDetailPayments"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-venta-detail-close>Cerrar</button>
+            </footer>
+
+        </div>
+
+    </div>
+
+</section>

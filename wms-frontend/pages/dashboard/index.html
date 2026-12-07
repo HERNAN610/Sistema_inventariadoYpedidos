@@ -1,4 +1,62 @@
-<section>
-    <h1>Dashboard</h1>
-    <p>Módulo en construcción.</p>
+<section class="page-dashboard" aria-label="Panel de indicadores">
+
+    <header class="dashboard-header">
+        <div class="dashboard-header-text">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-description" id="dashboardGreeting">Resumen general del sistema.</p>
+            <p class="dashboard-updated" id="dashboardUpdated"></p>
+        </div>
+
+        <div class="dashboard-actions">
+            <button type="button" id="refreshDashboardBtn" class="btn">
+                Actualizar
+            </button>
+        </div>
+    </header>
+
+    <div id="dashboardLoading" class="dashboard-loading" role="status" hidden>
+        <div class="spinner"></div>
+        <p>Cargando indicadores...</p>
+    </div>
+
+    <div id="dashboardError" class="dashboard-error" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">⚠</div>
+        <p id="dashboardErrorMessage"></p>
+        <button type="button" id="dashboardRetryBtn" class="btn">Reintentar</button>
+    </div>
+
+    <div id="dashboardContent" hidden>
+
+        <div class="summary-grid" id="summaryGrid"></div>
+
+        <div class="dashboard-panels">
+
+            <section class="dashboard-panel" aria-label="Ventas por mes">
+                <h2 class="dashboard-panel-title">Ventas por mes</h2>
+                <div id="salesByMonthChart" class="bar-chart" role="img" aria-label="Gráfico de ventas por mes"></div>
+                <p id="salesByMonthEmpty" class="chart-empty" hidden>Sin ventas registradas.</p>
+            </section>
+
+            <section class="dashboard-panel" aria-label="Productos más vendidos">
+                <h2 class="dashboard-panel-title">Productos más vendidos</h2>
+                <div class="table-responsive">
+                    <table class="data-table" aria-label="Productos más vendidos">
+                        <thead>
+                            <tr>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topProductsBody"></tbody>
+                    </table>
+                </div>
+                <p id="topProductsEmpty" class="top-empty" hidden>Sin datos de ventas.</p>
+            </section>
+
+        </div>
+
+    </div>
+
 </section>
+

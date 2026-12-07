@@ -1,4 +1,5 @@
 const auditModel = require('../../models/administracion/audit.model');
+const { PERMISSIONS, ROLES } = require('../../config/permissions');
 const {
     isOptionalString,
     isPositiveInteger,
@@ -86,7 +87,83 @@ async function recordAudit(input, executor) {
     return auditModel.createAudit(record, executor);
 }
 
+function createError(message, statusCode) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+}
+
+function getConfiguredRoles(permissionName, permissionMap = PERMISSIONS) {
+    const configuredRoles = permissionMap
+        && Object.prototype.hasOwnProperty.call(permissionMap, permissionName)
+        ? permissionMap[permissionName]
+        : null;
+
+    const knownRoles = new Set(Object.values(ROLES));
+
+    if (!Array.isArray(configuredRoles)
+        || configuredRoles.length === 0
+        || new Set(configuredRoles).size !== configuredRoles.length
+        || configuredRoles.some((role) => !knownRoles.has(role))) {
+        throw createError(`La configuracion de permisos para ${permissionName} no es valida.`, 500);
+    }
+
+    return configuredRoles;
+}
+
+function getAllowedRolesForPermission(permissionName) {
+    return getConfiguredRoles(permissionName);
+}
+
+/**
+ * Lista auditorías con paginación, búsqueda, filtros y ordenamiento.
+ * Solo lectura: no modifica ni elimina registros.
+ */
+async function listAudits({ authenticatedUser, filters } = {}) {
+    if (!authenticatedUser
+        || !Number.isSafeInteger(authenticatedUser.id)
+        || typeof authenticatedUser.role !== 'string') {
+        throw createError('Se requiere autenticacion.', 401);
+    }
+
+    const allowedRoles = getAllowedRolesForPermission('auditorias.listar');
+
+    if (!allowedRoles.includes(authenticatedUser.role)) {
+        throw createError('No tiene permisos para listar auditorias.', 403);
+    }
+
+    const { audits, totalRecords } = await auditModel.listAudits(filters);
+
+    const { page = 1, limit = 10 } = filters;
+    const totalPages = Math.ceil(totalRecords / limit) || 1;
+
+    return {
+        audits,
+        pagination: {
+            page,
+            limit,
+            totalRecords,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1,
+        },
+        filters: {
+            search: filters.search,
+            accion: filters.accion,
+            tablaAfectada: filters.tablaAfectada,
+            estado: filters.estado,
+            dateFrom: filters.dateFrom,
+            dateTo: filters.dateTo,
+            sortBy: filters.sortBy,
+            sortOrder: filters.sortOrder,
+        },
+    };
+}
+
 module.exports = {
     recordAudit,
     sanitizeAuditData,
+    listAudits,
+    getConfiguredRoles,
+    getAllowedRolesForPermission,
 };

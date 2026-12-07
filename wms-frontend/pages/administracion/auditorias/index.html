@@ -1,0 +1,223 @@
+<section class="page-auditorias" aria-label="Listado de auditorías">
+
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">Auditorías</h1>
+            <p class="page-description">
+                Consulta el registro de acciones y eventos realizados por los usuarios en el sistema.
+            </p>
+            <p class="page-updated" id="auditUpdated"></p>
+        </div>
+
+        <div class="page-header-actions">
+            <button type="button" id="refreshAuditBtn" class="btn btn-primary">
+                Actualizar
+            </button>
+        </div>
+    </header>
+
+    <div class="toolbar" role="search" aria-label="Filtros de auditorías">
+
+        <div class="toolbar-group toolbar-search">
+            <label for="auditSearchInput" class="visually-hidden">
+                Buscar por acción, tabla, descripción o usuario
+            </label>
+            <input
+                type="search"
+                id="auditSearchInput"
+                name="search"
+                placeholder="Buscar por acción, tabla, descripción o usuario..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="toolbar-group toolbar-filters">
+
+            <div class="filter-row">
+
+                <div class="filter-item">
+                    <label for="auditFilterAccion" class="filter-label">Acción</label>
+                    <input
+                        type="text"
+                        id="auditFilterAccion"
+                        name="accion"
+                        class="filter-input"
+                        maxlength="50"
+                        placeholder="Todas"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="filter-item">
+                    <label for="auditFilterTabla" class="filter-label">Tabla afectada</label>
+                    <input
+                        type="text"
+                        id="auditFilterTabla"
+                        name="tablaAfectada"
+                        class="filter-input"
+                        maxlength="100"
+                        placeholder="Todas"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="filter-item">
+                    <label for="auditFilterEstado" class="filter-label">Estado</label>
+                    <select id="auditFilterEstado" name="estado" class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="EXITOSO">Exitoso</option>
+                        <option value="FALLIDO">Fallido</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="auditFilterDateFrom" class="filter-label">Desde</label>
+                    <input type="date" id="auditFilterDateFrom" name="dateFrom" class="filter-input">
+                </div>
+
+                <div class="filter-item">
+                    <label for="auditFilterDateTo" class="filter-label">Hasta</label>
+                    <input type="date" id="auditFilterDateTo" name="dateTo" class="filter-input">
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="auditClearFiltersBtn" class="btn btn-secondary">
+                    Limpiar filtros
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="auditLoadingState" class="loading-state" role="status" hidden>
+        <div class="spinner"></div>
+        <p>Cargando auditorías...</p>
+    </div>
+
+    <div id="auditErrorState" class="error-state" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">⚠</div>
+        <p id="auditErrorMessage"></p>
+        <button type="button" id="auditRetryBtn" class="btn btn-primary">
+            Reintentar
+        </button>
+    </div>
+
+    <div id="auditTableContainer" class="table-container" hidden>
+
+        <div class="table-responsive">
+
+            <table id="auditTable" class="data-table" aria-label="Listado de auditorías">
+
+                <thead>
+                    <tr>
+                        <th scope="col" data-sort="fecha_auditoria">
+                            <button type="button" class="sort-btn">
+                                Fecha <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+                        <th scope="col">Usuario</th>
+                        <th scope="col" data-sort="accion">
+                            <button type="button" class="sort-btn">
+                                Acción <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+                        <th scope="col" data-sort="tabla_afectada">
+                            <button type="button" class="sort-btn">
+                                Tabla afectada <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+                        <th scope="col">Registro</th>
+                        <th scope="col" data-sort="estado">
+                            <button type="button" class="sort-btn">
+                                Estado <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" class="actions-col">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="auditTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div id="auditEmptyState" class="empty-state" role="status" hidden>
+        <div class="empty-icon" aria-hidden="true">📋</div>
+        <p id="auditEmptyMessage">No hay auditorías registradas.</p>
+    </div>
+
+    <nav id="auditPaginationNav" class="pagination" aria-label="Paginación de auditorías" hidden>
+
+        <div class="pagination-info">
+            <span id="auditPaginationInfo"></span>
+
+            <label for="auditPageSize" class="visually-hidden">Registros por página</label>
+
+            <select id="auditPageSize" class="page-size-select">
+                <option value="10">10 por página</option>
+                <option value="20">20 por página</option>
+                <option value="50">50 por página</option>
+                <option value="100">100 por página</option>
+            </select>
+        </div>
+
+        <div class="pagination-controls">
+
+            <button type="button" id="auditPrevPageBtn" class="btn btn-secondary" disabled>
+                Anterior
+            </button>
+
+            <span id="auditPageIndicator" class="page-indicator">Página 1 de 1</span>
+
+            <button type="button" id="auditNextPageBtn" class="btn btn-secondary" disabled>
+                Siguiente
+            </button>
+
+        </div>
+
+    </nav>
+
+    <div id="auditDetailModal" class="modal" role="dialog" aria-modal="true"
+        aria-labelledby="auditDetailModalTitle" hidden>
+
+        <div class="modal-backdrop" data-audit-detail-close></div>
+
+        <div class="modal-dialog" role="document">
+
+            <header class="modal-header">
+                <h2 id="auditDetailModalTitle" class="modal-title">Detalle de auditoría</h2>
+                <button type="button" class="modal-close" aria-label="Cerrar" data-audit-detail-close>×</button>
+            </header>
+
+            <div class="modal-body">
+                <dl id="auditDetailSummary" class="detail-list"></dl>
+
+                <div class="detail-block">
+                    <h3 class="detail-block-title">Datos anteriores</h3>
+                    <pre id="auditDetailPrevious" class="detail-json"></pre>
+                </div>
+
+                <div class="detail-block">
+                    <h3 class="detail-block-title">Datos nuevos</h3>
+                    <pre id="auditDetailNew" class="detail-json"></pre>
+                </div>
+            </div>
+
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-audit-detail-close>
+                    Cerrar
+                </button>
+            </footer>
+
+        </div>
+
+    </div>
+
+</section>

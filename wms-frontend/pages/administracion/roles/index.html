@@ -1,0 +1,60 @@
+<section class="page-roles" aria-label="Roles y permisos">
+
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">Roles y permisos</h1>
+            <p class="page-description">
+                Consulta los roles del sistema y los permisos asignados a cada uno.
+            </p>
+            <p class="page-updated" id="rolesUpdated"></p>
+        </div>
+
+        <div class="page-header-actions">
+            <button type="button" id="refreshRolesBtn" class="btn btn-primary">
+                Actualizar
+            </button>
+        </div>
+    </header>
+
+    <div id="rolesLoadingState" class="loading-state" role="status" hidden>
+        <div class="spinner"></div>
+        <p>Cargando roles y permisos...</p>
+    </div>
+
+    <div id="rolesErrorState" class="error-state" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">⚠</div>
+        <p id="rolesErrorMessage"></p>
+        <button type="button" id="rolesRetryBtn" class="btn btn-primary">Reintentar</button>
+    </div>
+
+    <div id="rolesContent" class="roles-layout" hidden>
+
+        <section class="dashboard-panel roles-list-panel" aria-label="Roles registrados">
+            <h2 class="panel-title">Roles registrados</h2>
+            <ul id="rolesList" class="roles-list"></ul>
+            <p id="rolesListEmpty" class="panel-empty" hidden>No hay roles registrados.</p>
+        </section>
+
+        <section class="dashboard-panel roles-detail-panel" aria-label="Permisos del rol seleccionado">
+            <h2 class="panel-title" id="rolesDetailTitle">Permisos del rol</h2>
+
+            <div id="rolesDetailEmpty" class="panel-empty">
+                Selecciona un rol para ver sus permisos.
+            </div>
+
+            <div id="rolesDetailBody" hidden>
+                <p class="roles-detail-meta">
+                    <span class="roles-detail-role" id="rolesSelectedRole"></span>
+                    <span class="roles-detail-count" id="rolesSelectedCount"></span>
+                </p>
+                <ul id="rolesPermissionsList" class="permissions-list"></ul>
+                <p id="rolesPermissionsEmpty" class="panel-empty" hidden>
+                    Este rol no tiene permisos asignados.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+</section>

@@ -5,10 +5,10 @@
  * del menú de navegación.
  *
  * NOTA SOBRE REPORTES:
- * El permiso principal para visualizar la entrada de Reportes en el menú es 'reportes.ver'.
- * Los permisos específicos 'reportes.compras.ver' y 'reportes.caja.ver' corresponden
- * a secciones o filtros internos que se validarán de forma contextual cuando se implemente
- * funcionalmente dicho módulo.
+ * La entrada de Reportes en el menú es visible si el usuario posee al menos uno
+ * de los permisos declarados en su campo `permissions`:
+ * 'reportes.ver', 'reportes.compras.ver' o 'reportes.caja.ver'.
+ * Cada pestaña interna dentro del módulo valida su propio permiso.
  */
 
 export const NAVIGATION_GROUPS = Object.freeze([
@@ -62,9 +62,9 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ADMINISTRACIÓN',
         icon: '🛡️',
         permission: 'roles.listar',
-        available: false,
-        constructionLabel: 'En construcción',
-        description: 'Administra los roles y los permisos que definen a qué módulos puede acceder cada usuario.',
+        available: true,
+        constructionLabel: null,
+        description: 'Consulta los roles del sistema y los permisos asignados a cada uno.',
     },
     {
         id: 'auditorias',
@@ -73,8 +73,8 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ADMINISTRACIÓN',
         icon: '📋',
         permission: 'auditorias.listar',
-        available: false,
-        constructionLabel: 'En construcción',
+        available: true,
+        constructionLabel: null,
         description: 'Consulta el registro de acciones y eventos realizados por los usuarios en el sistema.',
     },
     {
@@ -84,9 +84,10 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'ADMINISTRACIÓN',
         icon: '📊',
         permission: 'reportes.ver',
-        available: false,
-        constructionLabel: 'En construcción',
-        description: 'Genera reportes de compras y caja para el análisis de la operación del negocio.',
+        permissions: ['reportes.ver', 'reportes.compras.ver', 'reportes.caja.ver'],
+        available: true,
+        constructionLabel: null,
+        description: 'Genera reportes de ventas, productos, inventario, compras y caja para el análisis de la operación del negocio.',
     },
 
     // ALMACÉN
@@ -165,9 +166,9 @@ export const NAVIGATION_ITEMS = Object.freeze([
         group: 'VENTAS Y CAJA',
         icon: '🛒',
         permission: 'ventas.listar',
-        available: false,
-        constructionLabel: 'En construcción',
-        description: 'Registra y gestiona las ventas realizadas en el punto de venta.',
+        available: true,
+        constructionLabel: null,
+        description: 'Consulta el historial de ventas registradas en el sistema.',
     },
     {
         id: 'cajas',
@@ -259,6 +260,22 @@ export function getNavigationGroups() {
 }
 
 /**
+ * Determina si un ítem del catálogo es visible con los permisos dados.
+ * Soporta dos formas:
+ * - `permissions`: array de permisos; basta con poseer AL MENOS UNO.
+ * - `permission`: permiso único (comportamiento original).
+ * @param {object} item
+ * @param {Set<string>} permSet
+ * @returns {boolean}
+ */
+export function isItemAuthorized(item, permSet) {
+    if (Array.isArray(item.permissions) && item.permissions.length > 0) {
+        return item.permissions.some(permission => permSet.has(permission));
+    }
+    return permSet.has(item.permission);
+}
+
+/**
  * Devuelve las opciones visibles según los permisos del usuario autenticado.
  * @param {string[]|Set<string>} permissions
  * @returns {object[]}
@@ -268,7 +285,7 @@ export function getVisibleItems(permissions) {
         ? permissions
         : new Set(Array.isArray(permissions) ? permissions : []);
 
-    return NAVIGATION_ITEMS.filter(item => permSet.has(item.permission));
+    return NAVIGATION_ITEMS.filter(item => isItemAuthorized(item, permSet));
 }
 
 /**
@@ -285,7 +302,7 @@ export function getVisibleGroups(permissions) {
     return NAVIGATION_GROUPS
         .map(group => {
             const items = NAVIGATION_ITEMS.filter(
-                item => item.group === group.label && permSet.has(item.permission)
+                item => item.group === group.label && isItemAuthorized(item, permSet)
             );
             return {
                 id: group.id,

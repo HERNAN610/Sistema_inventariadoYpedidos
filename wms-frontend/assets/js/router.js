@@ -1,6 +1,6 @@
 import { getCurrentUser } from '../../services/auth.js';
 import { clearSession, getSessionToken } from '../../services/session.js';
-import { renderSidebarMenu, updateActiveSidebarLink, isModuleAvailable, getNavigationItemByPath } from './navigation.js';
+import { renderSidebarMenu, updateActiveSidebarLink, isModuleAvailable, getNavigationItemByPath, isItemAuthorized } from './navigation.js';
 
 
 const routes = {
@@ -11,8 +11,8 @@ const routes = {
     },
     dashboard: {
         viewUrl: new URL('../../pages/dashboard/index.html', import.meta.url),
-        stylesheetUrl: null,
-        moduleUrl: null,
+        stylesheetUrl: new URL('../../pages/dashboard/dashboard.css', import.meta.url),
+        moduleUrl: new URL('../../pages/dashboard/dashboard.js', import.meta.url),
         permission: 'dashboard.ver',
         available: true,
     },
@@ -21,6 +21,35 @@ const routes = {
         stylesheetUrl: new URL('../../pages/administracion/usuarios/usuarios.css', import.meta.url),
         moduleUrl: new URL('../../pages/administracion/usuarios/usuarios.js', import.meta.url),
         permission: 'usuarios.listar',
+        available: true,
+    },
+    auditorias: {
+        viewUrl: new URL('../../pages/administracion/auditorias/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/administracion/auditorias/auditorias.css', import.meta.url),
+        moduleUrl: new URL('../../pages/administracion/auditorias/auditorias.js', import.meta.url),
+        permission: 'auditorias.listar',
+        available: true,
+    },
+    reportes: {
+        viewUrl: new URL('../../pages/administracion/reportes/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/administracion/reportes/reportes.css', import.meta.url),
+        moduleUrl: new URL('../../pages/administracion/reportes/reportes.js', import.meta.url),
+        permission: 'reportes.ver',
+        permissions: ['reportes.ver', 'reportes.compras.ver', 'reportes.caja.ver'],
+        available: true,
+    },
+    roles: {
+        viewUrl: new URL('../../pages/administracion/roles/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/administracion/roles/roles.css', import.meta.url),
+        moduleUrl: new URL('../../pages/administracion/roles/roles.js', import.meta.url),
+        permission: 'roles.listar',
+        available: true,
+    },
+    ventas: {
+        viewUrl: new URL('../../pages/ventas/index.html', import.meta.url),
+        stylesheetUrl: new URL('../../pages/ventas/ventas.css', import.meta.url),
+        moduleUrl: new URL('../../pages/ventas/ventas.js', import.meta.url),
+        permission: 'ventas.listar',
         available: true,
     },
 };
@@ -142,13 +171,13 @@ async function renderCurrentRoute() {
             // Catálogo de navegación: resuelve rutas que no están definidas explícitamente.
             const navItem = route ? null : getNavigationItemByPath(path);
 
-            // Permiso requerido, tanto para rutas explícitas como para módulos del catálogo.
-            const requiredPermission = route && route.permission
-                ? route.permission
-                : (navItem ? navItem.permission : null);
+            // Autorización unificada: admite `permissions` (cualquiera de) o `permission` (único).
+            // Se toma la definición de la ruta explícita o, si no existe, la del catálogo.
+            const authSource = route || navItem;
+            const permSet = new Set(Array.isArray(user.permissions) ? user.permissions : []);
 
             // Validación de permisos uniforme (aplica también al acceso directo por URL).
-            if (requiredPermission && !user.permissions.includes(requiredPermission)) {
+            if (authSource && !isItemAuthorized(authSource, permSet)) {
                 if (navigation) updateActiveSidebarLink(navigation, null);
                 appView.innerHTML = `
                     <section role="alert">

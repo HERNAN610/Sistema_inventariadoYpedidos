@@ -1,0 +1,138 @@
+<section class="page-reportes" aria-label="Reportes del sistema">
+
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">Reportes</h1>
+            <p class="page-description">
+                Consulta reportes de ventas, productos, inventario, compras y caja.
+            </p>
+            <p class="page-updated" id="reportesUpdated"></p>
+        </div>
+
+        <div class="page-header-actions">
+            <button type="button" id="reportesRefreshBtn" class="btn btn-primary">
+                Actualizar
+            </button>
+        </div>
+    </header>
+
+    <div class="reportes-selector" role="tablist" aria-label="Selecciona un reporte">
+        <button type="button" class="reporte-tab" data-report="ventas" role="tab" aria-selected="false">
+            Ventas
+        </button>
+        <button type="button" class="reporte-tab" data-report="productos" role="tab" aria-selected="false">
+            Productos más vendidos
+        </button>
+        <button type="button" class="reporte-tab" data-report="stock" role="tab" aria-selected="false">
+            Stock bajo
+        </button>
+        <button type="button" class="reporte-tab" data-report="compras" role="tab" aria-selected="false">
+            Compras
+        </button>
+        <button type="button" class="reporte-tab" data-report="caja" role="tab" aria-selected="false">
+            Movimientos de caja
+        </button>
+    </div>
+
+    <div id="reporteSinPermisos" class="empty-state" role="status" hidden>
+        <div class="empty-icon" aria-hidden="true">🔒</div>
+        <p id="reporteSinPermisosMessage">No tienes permisos para consultar reportes.</p>
+    </div>
+
+    <div id="reportesWorkArea" hidden>
+
+        <div class="toolbar" role="search" aria-label="Filtros del reporte">
+
+            <div class="filter-row">
+
+                <div class="filter-item" id="fv-desde">
+                    <label for="repDesde" class="filter-label">Desde</label>
+                    <input type="date" id="repDesde" class="filter-input">
+                </div>
+
+                <div class="filter-item" id="fv-hasta">
+                    <label for="repHasta" class="filter-label">Hasta</label>
+                    <input type="date" id="repHasta" class="filter-input">
+                </div>
+
+                <div class="filter-item" id="fv-usuario">
+                    <label for="repUsuarioId" class="filter-label">ID de usuario</label>
+                    <input type="number" id="repUsuarioId" class="filter-input" min="1" placeholder="Todos">
+                </div>
+
+                <div class="filter-item" id="fv-estado">
+                    <label for="repEstado" class="filter-label">Estado</label>
+                    <select id="repEstado" class="filter-select">
+                        <option value="COMPLETADA">Completadas</option>
+                        <option value="ANULADA">Anuladas</option>
+                        <option value="TODAS">Todas</option>
+                    </select>
+                </div>
+
+                <div class="filter-item" id="fv-limit">
+                    <label for="repLimit" class="filter-label">Límite</label>
+                    <select id="repLimit" class="filter-select">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+                <div class="filter-item" id="fv-categoria">
+                    <label for="repCategoriaId" class="filter-label">ID de categoría</label>
+                    <input type="number" id="repCategoriaId" class="filter-input" min="1" placeholder="Todas">
+                </div>
+
+                <div class="filter-item" id="fv-proveedor">
+                    <label for="repProveedorId" class="filter-label">ID de proveedor</label>
+                    <input type="number" id="repProveedorId" class="filter-input" min="1" placeholder="Todos">
+                </div>
+
+                <div class="filter-item" id="fv-tipo">
+                    <label for="repTipo" class="filter-label">Tipo</label>
+                    <select id="repTipo" class="filter-select">
+                        <option value="TODOS">Todos</option>
+                        <option value="INGRESO">Ingresos</option>
+                        <option value="EGRESO">Egresos</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="repClearFiltersBtn" class="btn btn-secondary">
+                    Limpiar filtros
+                </button>
+            </div>
+
+        </div>
+
+        <div id="repLoadingState" class="loading-state" role="status" hidden>
+            <div class="spinner"></div>
+            <p>Cargando reporte...</p>
+        </div>
+
+        <div id="repErrorState" class="error-state" role="alert" hidden>
+            <div class="error-icon" aria-hidden="true">⚠</div>
+            <p id="repErrorMessage"></p>
+            <button type="button" id="repRetryBtn" class="btn btn-primary">Reintentar</button>
+        </div>
+
+        <div id="repSummaryGrid" class="summary-grid" hidden></div>
+
+        <div id="repTableContainer" class="table-container" hidden>
+            <div class="table-responsive">
+                <table id="repTable" class="data-table"></table>
+            </div>
+        </div>
+
+        <div id="repEmptyState" class="empty-state" role="status" hidden>
+            <div class="empty-icon" aria-hidden="true">📄</div>
+            <p id="repEmptyMessage">No hay datos para este reporte.</p>
+        </div>
+
+    </div>
+
+</section>
