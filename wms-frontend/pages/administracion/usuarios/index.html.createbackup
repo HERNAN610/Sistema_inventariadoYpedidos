@@ -1,0 +1,194 @@
+﻿
+
+<section class="page-usuarios" aria-label="Listado de usuarios">
+
+    <header class="page-header">
+        <h1 class="page-title">Usuarios</h1>
+        <p class="page-description">
+            Gestiona las cuentas de usuario del sistema y sus roles.
+        </p>
+    </header>
+
+    <div class="toolbar" role="search" aria-label="Filtros de usuarios">
+
+        <div class="toolbar-group toolbar-search">
+            <label for="searchInput" class="visually-hidden">
+                Buscar usuario o email
+            </label>
+            <input
+                type="search"
+                id="searchInput"
+                name="search"
+                placeholder="Buscar por username o email..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="toolbar-group toolbar-filters">
+
+            <div class="filter-row">
+
+                <div class="filter-item">
+                    <label for="filterRole" class="filter-label">Rol</label>
+                    <select id="filterRole" name="role" class="filter-select">
+                        <option value="">Todos los roles</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="filterActive" class="filter-label">Estado</label>
+                    <select id="filterActive" name="active" class="filter-select">
+                        <option value="">Todos</option>
+                        <option value="true">Activos</option>
+                        <option value="false">Inactivos</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="filterDateFrom" class="filter-label">
+                        Registrado desde
+                    </label>
+                    <input type="date" id="filterDateFrom" name="dateFrom" class="filter-input">
+                </div>
+
+                <div class="filter-item">
+                    <label for="filterDateTo" class="filter-label">
+                        Registrado hasta
+                    </label>
+                    <input type="date" id="filterDateTo" name="dateTo" class="filter-input">
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button
+                    type="button"
+                    id="clearFiltersBtn"
+                    class="btn btn-secondary"
+                >
+                    Limpiar filtros
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="loadingState" class="loading-state" role="status" hidden>
+        <div class="spinner"></div>
+        <p>Cargando usuarios...</p>
+    </div>
+
+    <div id="errorState" class="error-state" role="alert" hidden>
+        <div class="error-icon" aria-hidden="true">⚠</div>
+        <p id="errorMessage"></p>
+        <button type="button" id="retryBtn" class="btn btn-primary">
+            Reintentar
+        </button>
+    </div>
+
+    <div id="tableContainer" class="table-container" hidden>
+
+        <div class="table-responsive">
+
+            <table id="usersTable" class="data-table" aria-label="Listado de usuarios">
+
+                <thead>
+                    <tr>
+                        <th scope="col" data-sort="id">
+                            <button type="button" class="sort-btn">
+                                ID <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" data-sort="username">
+                            <button type="button" class="sort-btn">
+                                Usuario <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" data-sort="email">
+                            <button type="button" class="sort-btn">
+                                Email <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col">Rol</th>
+
+                        <th scope="col">
+                            Estado
+                        </th>
+
+                        <th scope="col" data-sort="created_at">
+                            <button type="button" class="sort-btn">
+                                Registro <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+
+                        <th scope="col" data-sort="updated_at">
+                            <button type="button" class="sort-btn">
+                                Actualización <span class="sort-indicator"></span>
+                            </button>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div id="emptyState" class="empty-state" role="status" hidden>
+        <div class="empty-icon" aria-hidden="true">👥</div>
+        <p id="emptyMessage">No hay usuarios registrados.</p>
+    </div>
+
+    <nav id="paginationNav" class="pagination" aria-label="Paginación de usuarios" hidden>
+
+        <div class="pagination-info">
+            <span id="paginationInfo"></span>
+
+            <label for="pageSize" class="visually-hidden">
+                Registros por página
+            </label>
+
+            <select id="pageSize" class="page-size-select">
+                <option value="10">10 por página</option>
+                <option value="20">20 por página</option>
+                <option value="50">50 por página</option>
+                <option value="100">100 por página</option>
+            </select>
+        </div>
+
+        <div class="pagination-controls">
+
+            <button
+                type="button"
+                id="prevPageBtn"
+                class="btn btn-secondary"
+                disabled
+            >
+                Anterior
+            </button>
+
+            <span id="pageIndicator" class="page-indicator">
+                Página 1 de 1
+            </span>
+
+            <button
+                type="button"
+                id="nextPageBtn"
+                class="btn btn-secondary"
+                disabled
+            >
+                Siguiente
+            </button>
+
+        </div>
+
+    </nav>
+
+</section>

@@ -52,9 +52,30 @@ contraseña de acceso.
 
 - Requiere `Authorization: Bearer <token>`.
 - `200`: devuelve `data.user` con `id`, `username` y el rol vigente consultado por
-  el middleware en MySQL.
+  el middleware en MySQL, junto con `data.permissions` (arreglo ordenado de
+  permisos asignados a ese rol según `src/config/permissions.js`).
 - `401`: falta token, está malformado/inválido/expirado, o su usuario no existe
   o está inactivo.
+
+Ejemplo de respuesta exitosa:
+
+```json
+{
+  "success": true,
+  "message": "Usuario autenticado.",
+  "data": {
+    "user": {
+      "id": 1,
+      "username": "admin",
+      "role": "ADMINISTRADOR"
+    },
+    "permissions": [
+      "auditorias.listar",
+      "dashboard.ver"
+    ]
+  }
+}
+```
 
 No acepta ni confía en un rol enviado por el cliente o almacenado en el JWT, y
 no devuelve hashes, contraseñas ni el token.
